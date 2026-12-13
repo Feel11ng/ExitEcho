@@ -40,6 +40,8 @@ The demo uses real ExitEcho windows from the staged DemoApp test.
 
 Download the portable ZIP from [GitHub Releases](https://github.com/Feel11ng/ExitEcho/releases/latest), extract it, and run `ExitEcho.exe`. No installer or administrator rights are needed.
 
+**First run:** Start ExitEcho before opening the app you want to check. If that app already has a window open, quit it fully (use **Quit** or **Exit** from its tray menu if needed), then open it again while ExitEcho is running. ExitEcho skips windows that were already open when monitoring started. Close the app’s last window as usual and give ExitEcho about eight seconds at the default setting. It only shows a notification if it finds related processes still running.
+
 ExitEcho starts in the tray and monitors in the background. Open it from the tray icon. A notification leads to **Details**, where you can inspect processes, ignore one process, or end the listed leftovers after confirmation. Use **Ignore** on the notification to ignore the whole app. Manage both kinds of rules under Ignored apps. You can pause monitoring from the tray or main window. The default notification delay is eight seconds; Settings allows 3–60 seconds.
 
 ## Uninstall the portable app
