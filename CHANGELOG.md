@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.3
+
+- New Feelven installer with animated branding, one-click setup, real progress and a classic wizard for custom installation.
+
 ## v1.0.2
 
 - On the first launch after an update, sync the name and version in Windows Installed apps for the matching installation only.

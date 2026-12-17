@@ -6,7 +6,7 @@ $src=(Get-Content "$PSScriptRoot/TrayStartup.ps1" -Raw)
 foreach($case in $Cases){
  if(Get-Process ExitEcho* -ErrorAction SilentlyContinue){throw 'test collision'}
  $dir="$root/work/retry-$([guid]::NewGuid().ToString('N'))"
- Copy-Item "$root/release/ExitEcho-v1.0.2-win-$Arch" $dir -Recurse
+ Copy-Item "$root/release/ExitEcho-v1.0.3-win-$Arch" $dir -Recurse
  $m="$dir/Maintenance"
  dotnet build "$PSScriptRoot/RetryProbe" -o $m -c Release -p:NuGetAudit=false |Out-Null
  if($LASTEXITCODE){throw 'probe'}

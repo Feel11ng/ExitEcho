@@ -17,6 +17,7 @@ ArchitecturesAllowed=x64compatible
 DisableProgramGroupPage=yes
 DisableDirPage=no
 WizardStyle=modern
+ShowLanguageDialog=no
 SetupIconFile=..\assets\ExitEcho.ico
 UninstallDisplayIcon={app}\ExitEcho.exe
 AppMutex=Local\ExitEcho.Gui
@@ -36,6 +37,9 @@ Name: "ukrainian"; MessagesFile: "compiler:Languages\Ukrainian.isl"
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 [Files]
+Source: "{#Helper}\Feelven.dll"; Flags: dontcopy
+Source: "Mark.png"; Flags: dontcopy
+Source: "Type.png"; Flags: dontcopy
 Source: "{#Helper}\ExitEcho.Update.exe"; DestDir: "{app}\Maintenance"; Flags: ignoreversion
 Source: "{#Payload}\*"; DestDir: "{app}"; Flags: ignoreversion
 [UninstallDelete]
@@ -53,6 +57,7 @@ Name: "{userdesktop}\ExitEcho ({#Arch})"; Filename: "{app}\ExitEcho.exe"; Tasks:
 [Run]
 Filename: "{app}\ExitEcho.exe"; Description: "{cm:LaunchProgram,ExitEcho}"; Flags: nowait postinstall skipifsilent
 [Code]
+#include "Skin.iss"
 procedure CurUninstallStepChanged(Step: TUninstallStep);
 var Value: String;
 begin

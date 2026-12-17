@@ -10,6 +10,7 @@ foreach($file in 'ExitEcho.exe','ExitEcho.UI.exe'){
 $helper="$root/ExitEcho.Update/obj/package-$Arch"
 & dotnet publish "$root/ExitEcho.Update" -c Release -r "win-$Arch" --self-contained true -p:PublishSingleFile=true -p:NuGetAudit=false -o $helper
 if($LASTEXITCODE){throw 'Maintenance build failed'}
+& "$PSScriptRoot/Skin.ps1" -Destination $helper
 & $Compiler "/DHelper=$helper" /Qp "/DVersion=$version" "/DArch=$Arch" "/DPayload=$payload" "/DDest=$dest" "$PSScriptRoot/ExitEcho.iss"
 if($LASTEXITCODE){throw 'Installer compilation failed'}
 Compress-Archive -Path "$payload/*" -DestinationPath "$dest/ExitEcho-$Arch.zip" -Force
