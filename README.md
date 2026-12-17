@@ -1,20 +1,30 @@
 ![ExitEcho by Feelven — Small footprint. Big impact.](assets/feelven/exitecho.svg)
 
-# ExitEcho
+# ExitEcho 1.0
 
-[Download for Windows](https://github.com/Feel11ng/ExitEcho/releases/latest) &nbsp; · &nbsp; [Screenshots](#screenshots) &nbsp; · &nbsp; [Report an issue](https://github.com/Feel11ng/ExitEcho/issues) &nbsp; · &nbsp; [Support Feelven](https://github.com/Feel11ng/ExitEcho/blob/main/docs/feelven.md)
+**You closed the window. What’s still running?** ExitEcho shows which processes stayed behind and how much memory they use. Leave them running, ignore them next time or close them after confirmation. Auto-close is off by default.
 
-**See what keeps running after you close a window.**
+[**Download for Windows x64**](https://github.com/Feel11ng/ExitEcho/releases/download/v1.0.0/ExitEcho-Setup-x64.exe) · [Portable ZIP](https://github.com/Feel11ng/ExitEcho/releases/download/v1.0.0/ExitEcho-x64.zip) · [All downloads](https://github.com/Feel11ng/ExitEcho/releases/tag/v1.0.0) · [**По-русски**](docs/ru.md)
 
-ExitEcho runs in the Windows tray. When an app leaves processes behind, you can inspect their memory usage and decide what to keep, ignore or close.
+[![ExitEcho 1.0 demo showing a leftover process alert, details, history and game mode](assets/v1/en.gif)](https://raw.githubusercontent.com/Feel11ng/ExitEcho/main/assets/v1/en.mp4)
 
-![ExitEcho demonstration: a demo app closes and ExitEcho detects remaining processes](assets/demo.gif)
+[Watch with sound · 18s · 1080p60](https://raw.githubusercontent.com/Feel11ng/ExitEcho/main/assets/v1/en.mp4) · [Screenshots](#screenshots) · [Report an issue](https://github.com/Feel11ng/ExitEcho/issues) · [Support Feelven](docs/feelven.md)
 
-[Watch the full 32-second demo](assets/demo.mp4)
+The demo and screenshots use the real 1.0 interface with staged DemoApp data.
 
-The DemoApp sequence is staged using real WPF screens. ExitEcho's termination of two local test processes was verified.
+## Highlights since 0.4.0
 
-**Windows 11 x64 tested.** Windows 10 x64 compatibility has not been verified.  [AlternativeTo](https://alternativeto.net/software/exitecho/about/).
+| Feature | What changes for you |
+| --- | --- |
+| Native tray monitor | Close the dashboard and monitoring continues without keeping the full interface loaded. |
+| Game mode | Pause alerts and automatic actions while a game is visible. |
+| History and analytics | Search past detections and compare resource use over time. |
+| Optional rules | Choose exactly which helpers to close, with ten seconds to cancel. |
+| Updates | Installed copies can verify and apply updates when you exit the tray. |
+
+[Full 1.0 release notes](https://github.com/Feel11ng/ExitEcho/releases/tag/v1.0.0) · [Version history](CHANGELOG.md) · [AlternativeTo](https://alternativeto.net/software/exitecho/about/)
+
+Tested on Windows 11. Windows 10 and physical low-memory PCs remain unverified. The x86 build is experimental. Windows executables are unsigned.
 
 ## Installing 1.0
 
@@ -38,17 +48,25 @@ ExitEcho's SignPath Foundation application was not approved. The current EXE rem
 - Shows each remaining process's name, PID, and RAM. **End leftovers** is manual and requires confirmation.
 - Keeps a local exit history. **Ignore app** suppresses alerts for an entire app; **Ignore process** excludes one process for that app while leaving other processes visible.
 - Runs in the tray with pause and resume controls and a single GUI instance.
-- Supports six theme choices (System default, Light, Dark, OLED Black, Graphite, and Midnight) and 27 UI languages. Settings cover theme, language (or the Windows default), optional startup, notifications, and detection delay.
+- Supports six theme choices (System default, Light, Dark, OLED Black, Graphite, and Midnight) and 27 UI locales. Settings cover theme, language (or the Windows default), optional startup, notifications, and detection delay.
 
 ## Screenshots
 
-| Main window | Notification |
+| Overview | Light theme |
 | --- | --- |
-| ![ExitEcho main window in OLED Black](assets/screenshots/main.png) | ![ExitEcho leftover notification in OLED Black](assets/screenshots/notification.png) |
-| Details | Settings |
-| ![ExitEcho process details in OLED Black](assets/screenshots/details.png) | ![ExitEcho settings in OLED Black](assets/screenshots/settings.png) |
+| ![Overview](assets/v1/en/home.png) | ![Light theme](assets/v1/en/light.png) |
 
-The demo uses real ExitEcho windows from the staged DemoApp test.
+| Game mode | History |
+| --- | --- |
+| ![Game mode](assets/v1/en/game.png) | ![History](assets/v1/en/history.png) |
+
+| Process details | Settings |
+| --- | --- |
+| ![Process details](assets/v1/en/details.png) | ![Settings](assets/v1/en/settings.png) |
+
+**Notification**
+
+![Notification](assets/v1/en/notice.png)
 
 ## Install and use
 
@@ -66,9 +84,9 @@ Settings → Animations defaults to Auto. Eco shows static illustrations and rem
 
 Auto chooses Eco for a software adapter, remote desktop, a low graphics tier, up to two logical processors, up to 4 GiB available to the runtime, or a missing hardware probe. It checks once per launch. Keep ExitEcho.Motion.dll beside ExitEcho.exe for hardware detection and DirectComposition in the x64 package. Full can use WPF if the native module is unavailable.
 
-The x86 and ARM64 builds use WPF and default to Eco. They are experimental. Extract the entire folder for your Windows architecture and run ExitEcho.exe. Each standard portable build includes its runtime. Only the x64 Lite package requires an installed .NET 10 Desktop Runtime.
+The experimental x86 build uses WPF and defaults to Eco. Extract the entire folder. Both portable packages include the runtime.
 
-In 0.9.14 the portable x64 and x86 editions use a native C++ tray monitor. Keep ExitEcho.UI.exe and all DLLs beside ExitEcho.exe. The UI starts for windows and detections, and exits when notifications, countdowns and metric sampling are finished. ARM64 and direct dotnet builds use the managed monitor. A native snapshot or tray initialization failure also selects the managed fallback.
+The 1.0 x64 and x86 editions use a native C++ tray monitor. Keep ExitEcho.UI.exe and all DLLs beside ExitEcho.exe. The UI starts for windows and detections, and exits when notifications, countdowns and metric sampling are finished. ARM64 and direct dotnet builds use the managed monitor. A native snapshot or tray initialization failure also selects the managed fallback.
 
 Build the native packages with PowerShell 7, MSVC desktop tools, the Windows SDK and .NET 10. Use a clean output directory. Rebuild the shared core without a platform override before cross-publishing.
 
