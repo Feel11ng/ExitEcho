@@ -9,13 +9,13 @@
 #include <cmath>
 #include <string>
 using namespace Gdiplus;
-#pragma comment(linker,"/EXPORT:Mount=_Mount@24")
+#pragma comment(linker,"/EXPORT:Mount=_Mount@28")
 #pragma comment(linker,"/EXPORT:Unmount=_Unmount@0")
 #pragma comment(linker,"/EXPORT:Screen=_Screen@4")
 #pragma comment(linker,"/EXPORT:Progress=_Progress@8")
 static HWND panel,form,nextButton,options;
 static ULONG_PTR token;
-static Bitmap *mark,*buffer,*glow;
+static Bitmap *mark,*studio,*buffer,*glow;
 static int page=-1,hover=0,pressed=0,focus=1;
 static bool first=true,motion=true,keyboard=false;
 static ULONGLONG born,changed,last;
@@ -98,6 +98,7 @@ static void paint(HWND h,HDC dc){
  layer.FillPath(&aura,&path);
  }
  g.DrawImage(glow,119,1,362,288);
+ g.DrawImage(studio,RectF(23-10*(1-entry),14,130,36));
  label(g,version.c_str(),360,31,214,13,Color(169,185,210),false,StringAlignmentFar);
  auto saved=g.Save();
  g.TranslateTransform(300,141+22*(1-entry)+3*sinf(time*1.65f));
@@ -123,7 +124,7 @@ static void paint(HWND h,HDC dc){
   label(g,page==2?l->launch:l->install,155,340+dy,255,17,Color(10,27,59),true);
   Pen arrow(Color(10,27,59),2.f);float x=416+hot*4,y=341+dy;
   g.DrawLine(&arrow,x-9,y,x+8,y);g.DrawLine(&arrow,x+1,y-7,x+8,y);g.DrawLine(&arrow,x+1,y+7,x+8,y);
-  label(g,page==2?L"Feelven":l->custom,0,393+rise,600,14,
+  if(page==0)label(g,l->custom,0,393+rise,600,14,
     (hover==2||(keyboard&&focus==2))?accent:Color(169,185,210));
  }
  }
@@ -193,11 +194,11 @@ extern "C" void WINAPI Unmount(){
  }
  panel=nullptr;
  UnregisterClassW(name,module);
- delete mark;delete buffer;delete glow;mark=buffer=glow=nullptr;
+ delete mark;delete studio;delete buffer;delete glow;mark=studio=buffer=glow=nullptr;
  if(token)GdiplusShutdown(token);
  token=0;
 }
-extern "C" BOOL WINAPI Mount(HWND parent,HWND next,HWND custom,PCWSTR logo,PCWSTR locale,PCWSTR ver){
+extern "C" BOOL WINAPI Mount(HWND parent,HWND next,HWND custom,PCWSTR logo,PCWSTR brand,PCWSTR locale,PCWSTR ver){
  HIGHCONTRASTW hc{sizeof(hc)};
  if(SystemParametersInfoW(SPI_GETHIGHCONTRAST,sizeof(hc),&hc,0)&&(hc.dwFlags&HCF_HIGHCONTRASTON))return FALSE;
  BOOL anim=TRUE;SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION,0,&anim,0);
@@ -214,7 +215,8 @@ extern "C" BOOL WINAPI Mount(HWND parent,HWND next,HWND custom,PCWSTR logo,PCWST
   thumbnail.SetInterpolationMode(InterpolationModeHighQualityBicubic);
   if(thumbnail.DrawImage(&source,0,0,320,320)!=Ok){delete mark;mark=nullptr;}
  }
- if(!mark){Unmount();return FALSE;}
+ studio=new Bitmap(brand);
+ if(!mark||!studio->GetWidth()){Unmount();return FALSE;}
  GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS|GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,(PCWSTR)&module,&module);
  WNDCLASSW cls{};cls.hInstance=module;cls.lpszClassName=name;cls.lpfnWndProc=proc;
  cls.hCursor=LoadCursorW(nullptr,IDC_ARROW);

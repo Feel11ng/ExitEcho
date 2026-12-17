@@ -37,6 +37,7 @@ Name: "ukrainian"; MessagesFile: "compiler:Languages\Ukrainian.isl"
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 [Files]
+Source: "Studio.png"; Flags: dontcopy
 Source: "{#Helper}\Feelven.dll"; Flags: dontcopy
 Source: "..\assets\icon-source.png"; Flags: dontcopy
 Source: "{#Helper}\ExitEcho.Update.exe"; DestDir: "{app}\Maintenance"; Flags: ignoreversion

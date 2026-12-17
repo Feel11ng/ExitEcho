@@ -3,7 +3,7 @@ var
   ClassicButton: TNewButton;
   NextText: String;
 
-function Mount(Form, Next, Options: HWND; Logo, Locale, Version: String): Boolean;
+function Mount(Form, Next, Options: HWND; Logo, Studio, Locale, Version: String): Boolean;
   external 'Mount@files:Feelven.dll stdcall delayload setuponly';
 procedure Screen(Page: Integer);
   external 'Screen@files:Feelven.dll stdcall delayload setuponly';
@@ -32,8 +32,9 @@ begin
   ClassicButton.Visible := False;
   try
     ExtractTemporaryFile('icon-source.png');
+    ExtractTemporaryFile('Studio.png');
     Branded := Mount(WizardForm.Handle, WizardForm.NextButton.Handle, ClassicButton.Handle,
-      ExpandConstant('{tmp}\icon-source.png'), ActiveLanguage, 'v{#Version}   /   {#Arch}');
+      ExpandConstant('{tmp}\icon-source.png'), ExpandConstant('{tmp}\Studio.png'), ActiveLanguage, 'v{#Version}   /   {#Arch}');
   except
     Log(GetExceptionMessage);
     Branded := False;
