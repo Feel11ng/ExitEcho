@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.0.2
+
+- On the first launch after an update, sync the name and version in Windows Installed apps for the matching installation only.
+- Retry background update timeouts after 15 and 60 seconds. Check consent again before each retry. Notification checks also retry timeouts twice.
+- These changes take effect once the new tray host starts. The 1.0.1 client still handles the initial download.
+
 ## v1.0.1
 
 - Added a voluntary support link above Pause in the navigation rail. Compact mode keeps the heart and tooltip. The About link remains available.

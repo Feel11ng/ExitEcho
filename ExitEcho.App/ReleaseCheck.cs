@@ -27,7 +27,19 @@ internal static class ReleaseCheck
         return version;
     }
 
-    internal static async Task<Version?> Latest(HttpClient client, string path)
+    internal static async Task<string> FetchFeed(HttpClient client, CancellationToken token)
+    {
+        for (int attempt = 0; ; attempt++)
+        {
+            try { return await client.GetStringAsync($"{Releases}/download/ExitEcho-{Arch}.feed", token); }
+            catch (OperationCanceledException) when (!token.IsCancellationRequested && attempt < 2)
+            {
+                await Task.Delay(TimeSpan.FromSeconds(attempt == 0 ? 1 : 3), token);
+            }
+        }
+    }
+
+    internal static async Task<Version?> Latest(HttpClient client, string path, CancellationToken token = default)
     {
         var cache=new FileInfo(path);
         string text;
@@ -40,7 +52,7 @@ internal static class ReleaseCheck
         {
             client.MaxResponseContentBufferSize=4096;
             client.DefaultRequestHeaders.UserAgent.ParseAdd("ExitEcho-ReleaseCheck");
-            text=await client.GetStringAsync($"{Releases}/download/ExitEcho-{Arch}.feed");
+            text=await FetchFeed(client, token);
             Verify(text,Arch);
             Directory.CreateDirectory(cache.DirectoryName!);
             await File.WriteAllTextAsync(path,text);
@@ -78,6 +90,7 @@ public partial class App
         }
     }
 
+    private CancellationTokenSource? _feedRequest;
     private bool _checking;
     private DateTime _nextCheck;
     internal Version? Available {get; private set;}
@@ -86,7 +99,7 @@ public partial class App
     {
         _settings.CheckUpdates=value;
         SaveSettings();
-        if (!value) Available=null;
+        if (!value) { Available=null; _feedRequest?.Cancel(); }
         _nextCheck=default;
         CheckReleases();
     }
@@ -100,13 +113,14 @@ public partial class App
             try
             {
                 using var http=new HttpClient { Timeout=TimeSpan.FromSeconds(10) };
-                var found=await ReleaseCheck.Latest(http,SettingsStore.ReleaseCache);
+                _feedRequest=new CancellationTokenSource();
+                var found=await ReleaseCheck.Latest(http,SettingsStore.ReleaseCache,_feedRequest.Token);
                 if (_settings.CheckUpdates) Available=found;
             }
             catch(Exception e) when (e is IOException or UnauthorizedAccessException or HttpRequestException
                 or OperationCanceledException or InvalidDataException or FormatException or CryptographicException)
             { System.Diagnostics.Debug.WriteLine(e.Message); }
-            finally { _checking=false; }
+            finally { _feedRequest?.Dispose(); _feedRequest=null; _checking=false; }
         }
         if(_main!=null) _main.ReleaseDot.Visibility=Available==null ? Visibility.Collapsed : Visibility.Visible;
         _settingsWindow?.RefreshRelease();

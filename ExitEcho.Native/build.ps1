@@ -25,6 +25,7 @@ foreach($section in 'SystemNames','TestInfrastructureNames','Launchers'){
     [regex]::Replace($list,'"([^"]+)"','L"$1"') | Set-Content "$temp/$section.h" -Encoding utf8
 }
 $version=([xml](Get-Content "$PSScriptRoot/../Directory.Build.props" -Raw)).Project.PropertyGroup.FileVersion
+('static constexpr wchar_t appVersion[]=L"'+$version.Substring(0,$version.Length-2)+'";') | Set-Content "$temp/ExitEchoVersion.h" -Encoding ascii
 $lines=@(
     ('1 ICON "'+($src+'/../assets/ExitEcho.ico').Replace('\','/')+'"'),
     '1 VERSIONINFO', ('FILEVERSION '+$version.Replace('.',',')), ('PRODUCTVERSION '+$version.Replace('.',',')),

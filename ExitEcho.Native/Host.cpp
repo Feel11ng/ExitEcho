@@ -9,6 +9,7 @@
 #include <vector>
 #include <winrt/Windows.Data.Json.h>
 #include "Monitor.h"
+#include "ExitEchoVersion.h"
 
 struct Language {const wchar_t *code,*open,*pause,*resume,*settings,*exit;};
 static constexpr Language languages[]={
@@ -134,20 +135,80 @@ static void pauseWatch(bool value){
 static bool maintenanceFile(const wchar_t* name){
     return GetFileAttributesW((directory+L"Maintenance\\"+name).c_str())!=INVALID_FILE_ATTRIBUTES;
 }
-static bool maintenance(std::wstring action,bool wait=false){
+// Setup owns registration. Never create an entry or change another installation.
+static void syncInstalledVersion(){
+    if(!maintenanceFile(L"ExitEcho.Update.exe"))return;
+    const std::wstring arch=sizeof(void*)==8 ? L"x64" : L"x86";
+    const auto path=L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\ExitEcho-"+arch+L"_is1";
+    HKEY key{};
+    if(RegOpenKeyExW(HKEY_CURRENT_USER,path.c_str(),0,KEY_QUERY_VALUE|KEY_SET_VALUE,&key)!=ERROR_SUCCESS)return;
+    auto read=[&](const wchar_t* name){
+        DWORD bytes=0;
+        if(RegGetValueW(key,nullptr,name,RRF_RT_REG_SZ,nullptr,nullptr,&bytes)!=ERROR_SUCCESS || bytes>65536)return std::wstring{};
+        std::wstring value(bytes/sizeof(wchar_t)+1,0);
+        if(RegGetValueW(key,nullptr,name,RRF_RT_REG_SZ,nullptr,value.data(),&bytes)!=ERROR_SUCCESS)return std::wstring{};
+        value.resize(wcslen(value.c_str()));
+        return value;
+    };
+    auto update=[&](const wchar_t* name,const std::wstring& value){
+        if(read(name)!=value)RegSetValueExW(key,name,0,REG_SZ,reinterpret_cast<const BYTE*>(value.c_str()),
+            static_cast<DWORD>((value.size()+1)*sizeof(wchar_t)));
+    };
+    if(CompareStringOrdinal(read(L"InstallLocation").c_str(),-1,directory.c_str(),-1,TRUE)==CSTR_EQUAL){
+        update(L"DisplayName",std::wstring(L"ExitEcho ")+appVersion+L" ("+arch+L")");
+        update(L"DisplayVersion",appVersion);
+    }
+    RegCloseKey(key);
+}
+
+static bool maintenance(std::wstring action,bool wait=false,HANDLE* child=nullptr){
     auto exe=directory+L"Maintenance\\ExitEcho.Update.exe";
     auto cmd=L"\""+exe+L"\" "+action;
     STARTUPINFOW si{sizeof(si)};
     PROCESS_INFORMATION pi{};
     if(!CreateProcessW(exe.c_str(),cmd.data(),nullptr,nullptr,FALSE,0,nullptr,directory.c_str(),&si,&pi))return false;
     CloseHandle(pi.hThread);
+    if(child){*child=pi.hProcess;return true;}
     DWORD rc=0;
     bool ok=!wait || (WaitForSingleObject(pi.hProcess,30000)==WAIT_OBJECT_0 && GetExitCodeProcess(pi.hProcess,&rc) && rc==0);
     CloseHandle(pi.hProcess);
     return ok;
 }
-static void checkUpdates(){
-    if(maintenanceFile(L"enabled") && !maintenanceFile(L"ready.txt"))maintenance(L"check");
+// Older installed helpers report the exception type in error.txt on exit code 1.
+static HANDLE checking=nullptr;
+static ULONGLONG retryAt=0;
+static unsigned retries=0;
+static bool timedOut(){
+    HANDLE f=CreateFileW((directory+L"Maintenance\\error.txt").c_str(),GENERIC_READ,FILE_SHARE_READ,
+                         nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);
+    if(f==INVALID_HANDLE_VALUE)return false;
+    char data[64]{};
+    DWORD n=0;
+    bool ok=ReadFile(f,data,sizeof(data),&n,nullptr)!=FALSE;
+    CloseHandle(f);
+    std::string error(data,n);
+    return ok && (error=="TaskCanceledException" || error=="OperationCanceledException" || error=="TimeoutException");
+}
+static void checkUpdates(bool retry=false){
+    if(checking || retryAt)return;
+    if(!retry)retries=0;
+    if(maintenanceFile(L"enabled") && !maintenanceFile(L"ready.txt"))
+        maintenance(L"check",false,&checking);
+}
+static void pollUpdate(){
+    if(checking && WaitForSingleObject(checking,0)==WAIT_OBJECT_0){
+        DWORD rc=0;
+        GetExitCodeProcess(checking,&rc);
+        CloseHandle(checking);checking=nullptr;
+        if(rc==1 && retries<2 && maintenanceFile(L"enabled") && timedOut()){
+            retryAt=GetTickCount64()+(retries==0?15000:60000);
+            ++retries;
+        }
+    }
+    if(retryAt && GetTickCount64()>=retryAt){
+        retryAt=0;
+        checkUpdates(true);
+    }
 }
 static void pump(){
     if(!worker.process)return;
@@ -224,6 +285,7 @@ static LRESULT CALLBACK handle(HWND h,UINT msg,WPARAM wp,LPARAM lp){
         return 0;
     }
     if(msg==WM_TIMER && wp==1){
+        if(checking || retryAt)pollUpdate();
         pump();
         if(!paused && !monitor.scan(options.delay,options.games,send))failure();
         SetTimer(h,1,monitor.pending?200:350,nullptr);
@@ -252,6 +314,7 @@ int WINAPI wWinMain(HINSTANCE,HINSTANCE,PWSTR,int){
     if(GetLastError()==ERROR_ALREADY_EXISTS){
         SetEvent(activate);return 0;
     }
+    syncInstalledVersion();
     SetProcessDPIAware();
     winrt::init_apartment(winrt::apartment_type::single_threaded);
     options.read();
@@ -284,6 +347,7 @@ int WINAPI wWinMain(HINSTANCE,HINSTANCE,PWSTR,int){
         WaitForSingleObject(worker.process,5000);
         worker.clear();
     }
+    if(checking)CloseHandle(checking);
     if(quitting && !fallback && maintenanceFile(L"enabled") && maintenanceFile(L"ready.txt"))
         maintenance(L"apply "+std::to_wstring(GetCurrentProcessId()));
     ReleaseMutex(guard);closeHandle(guard);closeHandle(activate);
