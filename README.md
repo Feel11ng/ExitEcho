@@ -1,10 +1,12 @@
-<img src="assets/icon-source.png" alt="ExitEcho logo" width="96">
+![ExitEcho by Feelven — Small footprint. Big impact.](assets/feelven/exitecho.svg)
 
 # ExitEcho
 
-**See what keeps running after an app exits.**
+[Download for Windows](https://github.com/Feel11ng/ExitEcho/releases/latest) &nbsp; · &nbsp; [Screenshots](#screenshots) &nbsp; · &nbsp; [Report an issue](https://github.com/Feel11ng/ExitEcho/issues) &nbsp; · &nbsp; [Support Feelven](https://github.com/Feel11ng/ExitEcho/blob/main/docs/feelven.md)
 
-ExitEcho watches Windows apps with visible windows and reports related processes that remain after those windows close. You can inspect the processes before deciding whether to ignore or end them.
+**See what keeps running after you close a window.**
+
+ExitEcho runs in the Windows tray. When an app leaves processes behind, you can inspect their memory usage and decide what to keep, ignore or close.
 
 ![ExitEcho demonstration: a demo app closes and ExitEcho detects remaining processes](assets/demo.gif)
 
@@ -12,7 +14,13 @@ ExitEcho watches Windows apps with visible windows and reports related processes
 
 The DemoApp sequence is staged using real WPF screens. ExitEcho's termination of two local test processes was verified.
 
-**Windows 11 x64 tested.** Windows 10 x64 compatibility has not been verified. [Download the latest published release](https://github.com/Feel11ng/ExitEcho/releases/latest) · [AlternativeTo](https://alternativeto.net/software/exitecho/about/).
+**Windows 11 x64 tested.** Windows 10 x64 compatibility has not been verified.  [AlternativeTo](https://alternativeto.net/software/exitecho/about/).
+
+## Support
+
+[**Support Feelven · Поддержать разработчика**](https://github.com/Feel11ng/ExitEcho/blob/main/docs/feelven.md)
+
+ExitEcho is free. If it helped you, you can support development, [report a bug](https://github.com/Feel11ng/ExitEcho/issues) or star the repository.
 
 ## Code signing policy
 
