@@ -318,4 +318,3 @@ struct Monitor {
         return true;
     }
 };
-

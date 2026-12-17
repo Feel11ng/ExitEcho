@@ -175,4 +175,3 @@ extern "C" __declspec(dllexport) void StopScene(Scene* scene) noexcept {
     scene->compositor->Commit();
     delete scene;
 }
-

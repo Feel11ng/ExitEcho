@@ -94,6 +94,3 @@ try{
  if($native -and (Get-Process ExitEcho.UI -ErrorAction SilentlyContinue)){throw 'UI left running'}
  'Menu exit OK'
 }finally{if(!$p.HasExited){$p.Kill();$p.WaitForExit()}}
-
-
-

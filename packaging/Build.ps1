@@ -14,4 +14,3 @@ if($LASTEXITCODE){throw 'Maintenance build failed'}
 if($LASTEXITCODE){throw 'Installer compilation failed'}
 Compress-Archive -Path "$payload/*" -DestinationPath "$dest/ExitEcho-$Arch.zip" -Force
 if($Sign){ & "$PSScriptRoot/Sign.ps1" -Setup "$dest/ExitEcho-Setup-$Arch.exe" -Arch $Arch }
-
