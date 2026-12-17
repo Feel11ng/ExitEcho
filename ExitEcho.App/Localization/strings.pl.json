@@ -1,4 +1,5 @@
 {
+  "SupportShort": "Wesprzyj",
   "SupportDeveloper": "Wesprzyj twórcę",
   "AutoUpdate": "Aktualizuj automatycznie z GitHub przy zamykaniu ExitEcho",
   "UpdateCheck": "Sprawdzaj aktualizacje na GitHubie",

@@ -174,6 +174,41 @@
           <TextBlock x:Name="Wordmark" Text="ExitEcho" VerticalAlignment="Center" FontSize="21" FontWeight="Bold" Margin="10,0,0,0"/>
         </StackPanel>
         <StackPanel DockPanel.Dock="Bottom">
+          <Button x:Name="RailSupport" Height="38" Margin="12,0,12,10" Cursor="Hand"
+                  Click="OnRailSupport" FocusVisualStyle="{StaticResource KeyboardRing}"
+                  ToolTip="{DynamicResource L_SupportDeveloper}" AutomationProperties.Name="{DynamicResource L_SupportDeveloper}"
+                  AutomationProperties.HelpText="GitHub">
+            <Button.Template>
+              <ControlTemplate TargetType="Button"><ContentPresenter/></ControlTemplate>
+            </Button.Template>
+            <Border CornerRadius="10" Background="{DynamicResource SupportSurfaceBrush}"
+                    BorderBrush="{DynamicResource SupportEdgeBrush}" BorderThickness="1">
+              <Grid>
+                <Border x:Name="SupportGlow" CornerRadius="9" Opacity="0" IsHitTestVisible="False">
+                  <Border.Background>
+                    <RadialGradientBrush Center="0.29,0.5" GradientOrigin="0.29,0.5" RadiusX="0.74" RadiusY="1.6">
+                      <GradientStop Color="#4AFF689D" Offset="0"/>
+                      <GradientStop Color="#00FF689D" Offset="1"/>
+                    </RadialGradientBrush>
+                  </Border.Background>
+                </Border>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                  <Grid Width="18" Height="17" RenderTransformOrigin="0.5,0.5">
+                    <Grid.RenderTransform><ScaleTransform x:Name="SupportScale"/></Grid.RenderTransform>
+                    <Path x:Name="SupportOutline" Stretch="Uniform" StrokeThickness="1.5" StrokeLineJoin="Round"
+                          Stroke="{DynamicResource SupportInkBrush}"
+                          Data="M10,17 C8,15 1,10 1,6 A4.7,4.7 0 0 1 10,4 A4.7,4.7 0 0 1 19,6 C19,10 12,15 10,17 Z"/>
+                    <Path x:Name="SupportFill" Stretch="Uniform" StrokeThickness="1.5" Stroke="Transparent"
+                          Data="{Binding Data, ElementName=SupportOutline}" Fill="{DynamicResource SupportInkBrush}" Opacity="0"/>
+                  </Grid>
+                  <TextBlock x:Name="SupportText" Text="{DynamicResource L_SupportShort}" VerticalAlignment="Center"
+                             FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" Margin="9,0,11,0"/>
+                  <Path x:Name="SupportArrow" Data="M3 13 L13 3 M4 3 H13 V12" Width="11" Height="11" Stretch="Uniform"
+                        StrokeThickness="1.4" Stroke="{DynamicResource SupportInkBrush}" VerticalAlignment="Center"/>
+                </StackPanel>
+              </Grid>
+            </Border>
+          </Button>
     <Button x:Name="PauseButton" Margin="12,0,12,16" Padding="9,0" Height="46"
             Style="{StaticResource SecondaryButtonStyle}" Click="OnPauseResume" AutomationProperties.Name="{DynamicResource L_PauseMonitoring}">
       <Grid>

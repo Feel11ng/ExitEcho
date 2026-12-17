@@ -1,4 +1,5 @@
 {
+  "SupportShort": "支持开发者",
   "SupportDeveloper": "支持开发者",
   "AutoUpdate": "退出 ExitEcho 时从 GitHub 自动更新",
   "UpdateCheck": "在 GitHub 上检查更新",

@@ -36,6 +36,9 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         _app = app;
+        RailSupport.MouseEnter += (_, _) => UpdateSupport(true);
+        RailSupport.MouseLeave += (_, _) => UpdateSupport(RailSupport.IsKeyboardFocused);
+        RailSupport.IsKeyboardFocusedChanged += (_, _) => UpdateSupport(RailSupport.IsMouseOver || RailSupport.IsKeyboardFocused);
         HomeNav.Tag = "active";
         RegisterNavigation();
         PreviewMouseMove += (_, _) => LastInteraction = Environment.TickCount64;
@@ -215,9 +218,47 @@ public partial class MainWindow : Window
         IgnoredList.Items.Refresh();
     }
 
+    private void UpdateSupport(bool active)
+    {
+        void Fade(UIElement part, int ms)
+        {
+            double from = part.Opacity, to = active ? 1 : 0;
+            part.Opacity = to;
+            part.BeginAnimation(OpacityProperty, MotionEnabled && from != to
+                ? new DoubleAnimation(from, to, TimeSpan.FromMilliseconds(ms))
+                  { FillBehavior = FillBehavior.Stop, EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } }
+                : null);
+        }
+        Fade(SupportFill, 180);
+        Fade(SupportGlow, 240);
+    }
+
+    private void PulseSupport()
+    {
+        if (!MotionEnabled) return;
+        var pulse = new DoubleAnimationUsingKeyFrames { FillBehavior = FillBehavior.Stop };
+        foreach (var (time, value) in new[] { (0, SupportScale.ScaleX), (65, .86), (160, 1.22), (330, 1.0) })
+            pulse.KeyFrames.Add(new SplineDoubleKeyFrame(value, TimeSpan.FromMilliseconds(time), new KeySpline(.22,.6,.35,1)));
+        pulse.Freeze();
+        SupportScale.BeginAnimation(ScaleTransform.ScaleXProperty, pulse);
+        SupportScale.BeginAnimation(ScaleTransform.ScaleYProperty, pulse);
+    }
+
+    private void OnRailSupport(object sender, RoutedEventArgs e)
+    {
+        PulseSupport();
+        SettingsWindow.OpenSupportPage();
+    }
+
     private void OnSystemParametersChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName != nameof(MotionPreferences.Enabled)) return;
+        UpdateSupport(RailSupport.IsMouseOver || RailSupport.IsKeyboardFocused);
+        if (!MotionEnabled)
+        {
+            SupportScale.BeginAnimation(ScaleTransform.ScaleXProperty, null);
+            SupportScale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
+        }
         _lastPaused = null;
         UpdateStatus();
     }

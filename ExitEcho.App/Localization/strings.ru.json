@@ -1,4 +1,5 @@
 {
+  "SupportShort": "Поддержать",
   "SupportDeveloper": "Поддержать разработчика",
   "AutoUpdate": "Автоматически обновлять с GitHub при выходе из ExitEcho",
   "UpdateCheck": "Проверять обновления на GitHub",

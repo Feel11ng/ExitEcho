@@ -9,6 +9,9 @@ internal sealed record ThemePalette(
 {
     internal IEnumerable<(string Key, string Color)> Brushes()
     {
+        yield return ("SupportInkBrush", this == ThemePalettes.Light ? "#AA2854" : "#FF9DB9");
+        yield return ("SupportSurfaceBrush", this == ThemePalettes.Light ? "#FFF0F5" : "#302738");
+        yield return ("SupportEdgeBrush", this == ThemePalettes.Light ? "#EDB5C9" : "#604054");
         yield return ("BackgroundBrush", Background);
         yield return ("SurfaceBrush", Surface);
         yield return ("TextBrush", Text);
@@ -51,7 +54,7 @@ internal static class ThemePalettes
         _ => systemLight ? Light : Dark
     };
 
-    private static readonly ThemePalette Light = new(
+    internal static readonly ThemePalette Light = new(
         "#F3F6FB", "#FFFFFF", "#152239", "#52647D", "#D9E1EF",
         "#325CC7", "#FFFFFF", "#EAF0FB", "#147557",
         "#BB3043", "#FFFFFF", "#254DA5", "#F3F6FB",

@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.0.1
+
+- Added a voluntary support link above Pause in the navigation rail. Compact mode keeps the heart and tooltip. The About link remains available.
+- Hover or focus fills the heart and lights the background. Activation gives a short pulse. Eco and reduced motion use static feedback.
+
 ## v1.0.0
 
 - Added a voluntary Feelven support link in Settings → About. Only a click opens the GitHub page in your browser.

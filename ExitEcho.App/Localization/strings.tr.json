@@ -1,4 +1,5 @@
 {
+  "SupportShort": "Destekle",
   "SupportDeveloper": "Geliştiriciyi destekle",
   "AutoUpdate": "ExitEcho kapatıldığında GitHub üzerinden otomatik güncelle",
   "UpdateCheck": "GitHub'da güncellemeleri denetle",

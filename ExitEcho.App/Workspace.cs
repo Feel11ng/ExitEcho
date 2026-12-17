@@ -43,6 +43,7 @@ public partial class MainWindow
         Rail.Width = compact ? 76 : 202;
         Rail.Tag = compact ? "compact" : null;
         var text = compact ? Visibility.Collapsed : Visibility.Visible;
+        SupportText.Visibility = SupportArrow.Visibility = text;
         Wordmark.Visibility = PauseButtonText.Visibility = ResumeButtonText.Visibility = text;
         PauseIcon.Margin = PauseIncomingIcon.Margin = compact ? new Thickness(0) : new Thickness(0,0,8,0);
         PauseButton.ToolTip = compact ? (_app.IsPaused ? ResumeButtonText.Text : PauseButtonText.Text) : null;

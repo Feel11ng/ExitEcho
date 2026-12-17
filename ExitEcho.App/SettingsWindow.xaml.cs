@@ -94,7 +94,9 @@ public partial class SettingsWindow : Window
         AutoUpdateToggle.IsChecked=_app.AutoUpdateEnabled;
     }
     private void OnUpdates(object sender, RoutedEventArgs e) => _app.SetChecks(UpdatesToggle.IsChecked==true);
-    private void OnSupport(object sender, RoutedEventArgs e) =>
+    private void OnSupport(object sender, RoutedEventArgs e) => OpenSupportPage();
+
+    internal static void OpenSupportPage() =>
         OpenProjectPage("https://github.com/Feel11ng/ExitEcho/blob/main/docs/feelven.md");
 
     private void OnRelease(object sender, RoutedEventArgs e) => OpenProjectPage(ReleaseCheck.Releases);

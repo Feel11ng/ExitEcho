@@ -1,4 +1,5 @@
 {
+  "SupportShort": "支援する",
   "SupportDeveloper": "開発者を支援する",
   "AutoUpdate": "ExitEcho の終了時に GitHub から自動更新",
   "UpdateCheck": "GitHub で更新を確認",

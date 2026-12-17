@@ -1,4 +1,5 @@
 {
+  "SupportShort": "Tue meitä",
   "SupportDeveloper": "Tue kehittäjää",
   "AutoUpdate": "Päivitä automaattisesti GitHubista, kun ExitEcho suljetaan",
   "UpdateCheck": "Tarkista päivitykset GitHubista",
