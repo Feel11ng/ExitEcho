@@ -9,13 +9,13 @@
 #include <cmath>
 #include <string>
 using namespace Gdiplus;
-#pragma comment(linker,"/EXPORT:Mount=_Mount@28")
+#pragma comment(linker,"/EXPORT:Mount=_Mount@24")
 #pragma comment(linker,"/EXPORT:Unmount=_Unmount@0")
 #pragma comment(linker,"/EXPORT:Screen=_Screen@4")
 #pragma comment(linker,"/EXPORT:Progress=_Progress@8")
 static HWND panel,form,nextButton,options;
 static ULONG_PTR token;
-static Bitmap *mark,*word,*buffer,*glow;
+static Bitmap *mark,*buffer,*glow;
 static int page=-1,hover=0,pressed=0,focus=1;
 static bool first=true,motion=true,keyboard=false;
 static ULONGLONG born,changed,last;
@@ -33,7 +33,7 @@ static const Labels languages[]={
 static const Labels* l=languages;
 static float unit(float x){return std::clamp(x,0.f,1.f);}
 static float ease(float x){x=1-unit(x);return 1-x*x*x;}
-static Color ink(255,244,249,250),mint(255,112,246,211);
+static Color ink(255,241,245,255),accent(255,150,185,255);
 static void label(Graphics& g,PCWSTR text,float x,float y,float width,float size,Color c,bool bold=false,StringAlignment align=StringAlignmentCenter){
  FontFamily family(bold?L"Segoe UI Semibold":L"Segoe UI");
  Font font(&family,size,FontStyleRegular,UnitPixel);
@@ -75,7 +75,7 @@ static void paint(HWND h,HDC dc){
  g.SetSmoothingMode(SmoothingModeAntiAlias);
  g.SetTextRenderingHint(TextRenderingHintAntiAliasGridFit);
  g.SetInterpolationMode(InterpolationModeHighQualityBicubic);
- g.Clear(Color(12,13,16));
+ g.Clear(Color(16,23,34));
  // Oscillating contour lines around a quiet center.
  for(int i=0;i<26;i++){
   float u=i/25.f;
@@ -86,46 +86,45 @@ static void paint(HWND h,HDC dc){
    float wave=44*sinf(d*5.7f+u*3.1f+time*.76f)+18*cosf(d*8-u*3-time*.52f);
    points[j]={x,144+entry*(amp*wave+(u-.5f)*72)};
   }
-  Pen pen(Color(BYTE(28+68*u),BYTE(70+32*u),BYTE(135+105*u),219),.85f);
+  Pen pen(Color(BYTE(28+68*u),BYTE(103+64*u),BYTE(142+56*u),BYTE(207+48*u)),.85f);
   g.DrawLines(&pen,points,81);
  }
  if(!glow){
  glow=new Bitmap(362,288,PixelFormat32bppPARGB);
  Graphics layer(glow);layer.TranslateTransform(-119,-1);
  GraphicsPath path;path.AddEllipse(119,1,362,288);
- PathGradientBrush aura(&path);aura.SetCenterColor(Color(92,30,200,170));
- Color transparent(0,12,13,16);int count=1;aura.SetSurroundColors(&transparent,&count);
+ PathGradientBrush aura(&path);aura.SetCenterColor(Color(124,63,113,196));
+ Color transparent(0,16,23,34);int count=1;aura.SetSurroundColors(&transparent,&count);
  layer.FillPath(&aura,&path);
  }
  g.DrawImage(glow,119,1,362,288);
- g.DrawImage(word,RectF(26,23,86,18.64f));
- label(g,version.c_str(),360,31,214,13,Color(175,186,192),false,StringAlignmentFar);
+ label(g,version.c_str(),360,31,214,13,Color(169,185,210),false,StringAlignmentFar);
  auto saved=g.Save();
  g.TranslateTransform(300,141+22*(1-entry)+3*sinf(time*1.65f));
  g.RotateTransform(-22*(1-entry)+2*sinf(time*1.27f));
  float z=(.55f+.45f*entry)*(1+.08f*(1-show));
  g.ScaleTransform(z,z);
- g.DrawImage(mark,RectF(-52,-58.5f,104,117));
+ g.DrawImage(mark,RectF(-66,-60,132,132));
  g.Restore(saved);
  float rise=10*(1-show);
  label(g,L"ExitEcho",0,238+rise,600,39,ink,true);
- label(g,page==0?l->description:page==1?l->working:l->done,8,279+rise,584,16,page==2?mint:Color(185,196,202));
+ label(g,page==0?l->description:page==1?l->working:l->done,8,279+rise,584,16,page==2?accent:Color(169,185,210));
  if(page==1||(page==2&&motion&&now-changed<450)){
   if(page==2)value=1;
   int pct=page==2?100:std::min(99,int(value*100));
-  box(g,100,346,400,7,3.5f,Color(42,51,54));
-  if(value>.018f)box(g,100,346,400*value,7,3.5f,mint);
-  label(g,(std::to_wstring(pct)+L"%").c_str(),0,380,600,16,mint,true);
+  box(g,100,346,400,7,3.5f,Color(43,59,80));
+  if(value>.018f)box(g,100,346,400*value,7,3.5f,accent);
+  label(g,(std::to_wstring(pct)+L"%").c_str(),0,380,600,16,accent,true);
  }else{
   float dy=(pressed==1?2.f:-hot*2)+12*(1-appear);
   if(keyboard&&focus==1)box(g,142,310+dy,316,62,18,ink);
-  box(g,145,313+dy,310,56,15,Color(12,13,16));
-  box(g,148,316+dy,304,50,12,Color(BYTE(112+40*hot),246,BYTE(211+16*hot)));
-  label(g,page==2?l->launch:l->install,155,340+dy,255,17,Color(7,29,25),true);
-  Pen arrow(Color(9,35,30),2.f);float x=416+hot*4,y=341+dy;
+  box(g,145,313+dy,310,56,15,Color(16,23,34));
+  box(g,148,316+dy,304,50,12,Color(BYTE(150+23*hot),BYTE(185+20*hot),255));
+  label(g,page==2?l->launch:l->install,155,340+dy,255,17,Color(10,27,59),true);
+  Pen arrow(Color(10,27,59),2.f);float x=416+hot*4,y=341+dy;
   g.DrawLine(&arrow,x-9,y,x+8,y);g.DrawLine(&arrow,x+1,y-7,x+8,y);g.DrawLine(&arrow,x+1,y+7,x+8,y);
-  label(g,page==2?L"Small footprint. Big impact.":l->custom,0,393+rise,600,14,
-    (hover==2||(keyboard&&focus==2))?mint:Color(164,176,182));
+  label(g,page==2?L"Feelven":l->custom,0,393+rise,600,14,
+    (hover==2||(keyboard&&focus==2))?accent:Color(169,185,210));
  }
  }
  Graphics output(dc);output.DrawImage(buffer,0,0,w,b);
@@ -194,11 +193,11 @@ extern "C" void WINAPI Unmount(){
  }
  panel=nullptr;
  UnregisterClassW(name,module);
- delete mark;delete word;delete buffer;delete glow;mark=word=buffer=glow=nullptr;
+ delete mark;delete buffer;delete glow;mark=buffer=glow=nullptr;
  if(token)GdiplusShutdown(token);
  token=0;
 }
-extern "C" BOOL WINAPI Mount(HWND parent,HWND next,HWND custom,PCWSTR logo,PCWSTR type,PCWSTR locale,PCWSTR ver){
+extern "C" BOOL WINAPI Mount(HWND parent,HWND next,HWND custom,PCWSTR logo,PCWSTR locale,PCWSTR ver){
  HIGHCONTRASTW hc{sizeof(hc)};
  if(SystemParametersInfoW(SPI_GETHIGHCONTRAST,sizeof(hc),&hc,0)&&(hc.dwFlags&HCF_HIGHCONTRASTON))return FALSE;
  BOOL anim=TRUE;SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION,0,&anim,0);
@@ -207,8 +206,15 @@ extern "C" BOOL WINAPI Mount(HWND parent,HWND next,HWND custom,PCWSTR logo,PCWST
  if(GdiplusStartup(&token,&input,nullptr)!=Ok)return FALSE;
  form=parent;nextButton=next;options=custom;version=ver;
  for(auto& row:languages)if(!wcscmp(locale,row.lang))l=&row;
- mark=new Bitmap(logo);word=new Bitmap(type);
- if(!mark->GetWidth()||!word->GetWidth()){Unmount();return FALSE;}
+ {
+  Bitmap source(logo);
+  if(!source.GetWidth()){Unmount();return FALSE;}
+  mark=new Bitmap(320,320,PixelFormat32bppPARGB);
+  Graphics thumbnail(mark);
+  thumbnail.SetInterpolationMode(InterpolationModeHighQualityBicubic);
+  if(thumbnail.DrawImage(&source,0,0,320,320)!=Ok){delete mark;mark=nullptr;}
+ }
+ if(!mark){Unmount();return FALSE;}
  GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS|GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,(PCWSTR)&module,&module);
  WNDCLASSW cls{};cls.hInstance=module;cls.lpszClassName=name;cls.lpfnWndProc=proc;
  cls.hCursor=LoadCursorW(nullptr,IDC_ARROW);
@@ -216,7 +222,7 @@ extern "C" BOOL WINAPI Mount(HWND parent,HWND next,HWND custom,PCWSTR logo,PCWST
  panel=CreateWindowExW(0,name,l->install,WS_CHILD|WS_TABSTOP|WS_CLIPSIBLINGS,0,0,0,0,form,nullptr,module,nullptr);
  if(!panel){Unmount();return FALSE;}
  BOOL dark=TRUE;DwmSetWindowAttribute(form,20,&dark,sizeof(dark));
- COLORREF color=RGB(12,13,16);DwmSetWindowAttribute(form,35,&color,sizeof(color));
+ COLORREF color=RGB(16,23,34);DwmSetWindowAttribute(form,35,&color,sizeof(color));
  born=last=GetTickCount64();
  if(motion)SetTimer(panel,1,32,nullptr);
  return TRUE;

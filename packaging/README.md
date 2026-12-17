@@ -12,6 +12,6 @@ Install 1.0.3 manually once. The portable client supports manual updates. The in
 
 ## Feelven setup
 
-The native skin is a 32-bit C++ DLL for the Inno Setup 6 Windows wizard on both target architectures. Build with MSVC x86 tools and the Windows SDK. Mark.png and Type.png are rendered from assets/feelven/feelven.svg. Setup embeds them and the skin only in the installer. The installed tray and portable files do not load this library.
+The native skin is a 32-bit C++ DLL for the Inno Setup 6 Windows wizard on both target architectures. Build with MSVC x86 tools and the Windows SDK. The wizard uses the ExitEcho icon from assets/icon-source.png and the dark theme colors from ThemePalettes.cs. The installed tray and portable files do not load this library.
 
 Use the secondary action to choose a folder and shortcuts in the standard wizard. /CLASSIC=1 starts that wizard directly. /LANG=russian or another supported language overrides automatic detection. High contrast and silent setup bypass the skin. With client area animations disabled the screen updates without motion. The existing update service continues to stage packages in the background.

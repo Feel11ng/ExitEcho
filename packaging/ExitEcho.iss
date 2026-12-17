@@ -38,8 +38,7 @@ Name: "ukrainian"; MessagesFile: "compiler:Languages\Ukrainian.isl"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 [Files]
 Source: "{#Helper}\Feelven.dll"; Flags: dontcopy
-Source: "Mark.png"; Flags: dontcopy
-Source: "Type.png"; Flags: dontcopy
+Source: "..\assets\icon-source.png"; Flags: dontcopy
 Source: "{#Helper}\ExitEcho.Update.exe"; DestDir: "{app}\Maintenance"; Flags: ignoreversion
 Source: "{#Payload}\*"; DestDir: "{app}"; Flags: ignoreversion
 [UninstallDelete]
