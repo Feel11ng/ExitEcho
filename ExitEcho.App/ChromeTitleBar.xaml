@@ -5,8 +5,9 @@
              Height="42">
   <Grid Background="{DynamicResource BackgroundBrush}">
     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+    <Border Grid.ColumnSpan="2" Height="1" Background="{DynamicResource BorderBrush}" VerticalAlignment="Bottom" Opacity="0.65"/>
     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
-      <Image Source="/Assets/logo-16.png" Width="16" Height="16" Margin="0,0,8,0"
+      <Image Source="/ExitEcho;component/Assets/logo-16.png" Width="16" Height="16" Margin="0,0,8,0"
              RenderOptions.BitmapScalingMode="Fant" SnapsToDevicePixels="True"/>
       <TextBlock x:Name="TitleLabel" Text="{DynamicResource L_Brand}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
     </StackPanel>

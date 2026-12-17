@@ -12,6 +12,22 @@ namespace ExitEcho.App;
 
 public partial class HistoryWindow : Window
 {
+    private void OnMetricsKey(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (e.Key is System.Windows.Input.Key.Return or System.Windows.Input.Key.Space &&
+            sender is FrameworkElement { DataContext: HistoryEntry entry })
+        {
+            e.Handled = true;
+            ((App)System.Windows.Application.Current).OpenAnalytics(entry.Id);
+        }
+    }
+
+    private void OnMetrics(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (sender is FrameworkElement { DataContext: HistoryEntry entry })
+            ((App)System.Windows.Application.Current).OpenAnalytics(entry.Id);
+    }
+
     private int _animatedCards;
     private readonly ObservableCollection<HistoryEntry> _displayEntries;
 
@@ -26,12 +42,26 @@ public partial class HistoryWindow : Window
             var view = new ListCollectionView(_displayEntries);
             view.SortDescriptions.Add(new SortDescription(nameof(HistoryEntry.DetectedAt), ListSortDirection.Descending));
             view.GroupDescriptions.Add(new PropertyGroupDescription(nameof(HistoryEntry.DayLabel)));
+            view.Filter = item => item is HistoryEntry entry &&
+                entry.AppName.Contains(Query.Text.Trim(), StringComparison.OrdinalIgnoreCase);
             HistoryList.ItemsSource = view;
+            UpdateEmptyState();
         }
         RefreshLocalization();
         Loc.LanguageChanged += RefreshLocalization;
 
-        void UpdateEmptyState() => EmptyState.Visibility = _displayEntries.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        void UpdateEmptyState()
+        {
+            var searching = !string.IsNullOrWhiteSpace(Query.Text);
+            SearchHint.Visibility = Query.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+            EmptyState.Visibility = !searching && _displayEntries.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            NoMatches.Visibility = searching && HistoryList.Items.IsEmpty ? Visibility.Visible : Visibility.Collapsed;
+        }
+        Query.TextChanged += (_, _) =>
+        {
+            ((ListCollectionView)HistoryList.ItemsSource).Refresh();
+            UpdateEmptyState();
+        };
         UpdateEmptyState();
         _displayEntries.CollectionChanged += (_, _) => UpdateEmptyState();
         NotifyCollectionChangedEventHandler onChanged = (_, change) =>
@@ -61,7 +91,7 @@ public partial class HistoryWindow : Window
 
     private void RemoveEntry(HistoryEntry entry)
     {
-        if (!SystemParameters.ClientAreaAnimation || FindCard(HistoryList, entry.Id) is not { } card)
+        if (!MotionPreferences.Current.Enabled || FindCard(HistoryList, entry.Id) is not { } card)
         {
             _displayEntries.Remove(entry);
             return;
@@ -89,16 +119,22 @@ public partial class HistoryWindow : Window
         return null;
     }
 
+    private void CardHover(object sender, System.Windows.Input.MouseEventArgs e)
+    {
+        if (sender is Border card && card.RenderTransform is TranslateTransform transform && !transform.IsFrozen)
+            InteractionMotion.Shift(transform,card.IsMouseOver && InteractionMotion.Allowed(card) ? -3 : 0,InteractionMotion.Allowed(card));
+    }
+
     private void OnHistoryCardLoaded(object sender, RoutedEventArgs e)
     {
         var card = (Border)sender;
-        if (!SystemParameters.ClientAreaAnimation)
+        if (!MotionPreferences.Current.Enabled)
         {
             card.Opacity = 1;
             card.RenderTransform = new TranslateTransform();
             return;
         }
-        card.RenderTransform = new TranslateTransform(0, 4);
+        card.RenderTransform = new TranslateTransform();
         var delay = TimeSpan.FromMilliseconds(Math.Min(_animatedCards++, 5) * 40);
         var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
         card.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(200))

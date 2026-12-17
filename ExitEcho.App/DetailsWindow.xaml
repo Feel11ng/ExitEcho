@@ -3,12 +3,13 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:app="clr-namespace:ExitEcho.App"
         xmlns:local="clr-namespace:ExitEcho.App"
-        Title="{DynamicResource L_Brand}" Icon="/Assets/ExitEcho.ico" Width="456" MinWidth="440" FlowDirection="{DynamicResource LocalFlowDirection}"
-        Height="390" MinHeight="360" Opacity="0" ResizeMode="CanResize"
+        Title="{DynamicResource L_Brand}" Icon="/Assets/ExitEcho.ico" Width="552" MinWidth="452" FlowDirection="{DynamicResource LocalFlowDirection}"
+        Height="536" MinHeight="405" Opacity="0" ResizeMode="CanResize"
         WindowStartupLocation="CenterScreen" Style="{StaticResource UtilityWindowStyle}"
         Background="{DynamicResource BackgroundBrush}">
   <Window.Resources>
     <Style x:Key="DetailsAction" TargetType="Button">
+      <Setter Property="FocusVisualStyle" Value="{StaticResource KeyboardRing}"/>
       <Setter Property="app:MotionPreferences.EnabledForControl" Value="{Binding Enabled, Source={x:Static app:MotionPreferences.Current}}"/>
       <Setter Property="Height" Value="33"/>
       <Setter Property="Padding" Value="13,0"/>
@@ -24,7 +25,7 @@
         <Setter.Value>
           <ControlTemplate TargetType="Button">
             <Border x:Name="ActionSurface" Background="{TemplateBinding Background}"
-                    BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="8"
+                    BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="11"
                     RenderTransformOrigin="0.5,0.5">
               <Border.RenderTransform><ScaleTransform ScaleX="1" ScaleY="1"/></Border.RenderTransform>
               <Grid>
@@ -79,11 +80,11 @@
     <local:ChromeTitleBar/>
     <Grid x:Name="DetailsBody" Grid.Row="1" Margin="21,15,21,20">
       <Grid.RowDefinitions>
-        <RowDefinition Height="20"/><RowDefinition Height="35"/><RowDefinition Height="37"/>
-        <RowDefinition Height="26"/><RowDefinition Height="*"/><RowDefinition Height="12"/>
-        <RowDefinition Height="33"/>
+        <RowDefinition Height="25"/><RowDefinition Height="40"/><RowDefinition Height="Auto" MinHeight="37"/>
+        <RowDefinition Height="37"/><RowDefinition Height="*"/><RowDefinition Height="12"/>
+        <RowDefinition Height="Auto"/><RowDefinition Height="33"/>
       </Grid.RowDefinitions>
-      <TextBlock x:Name="HeaderOverline" Text="{DynamicResource L_DetailsOverline}" Foreground="{DynamicResource MutedBrush}" FontSize="10.5" Opacity="0"
+      <TextBlock x:Name="HeaderOverline" Text="{DynamicResource L_DetailsOverline}" Foreground="{DynamicResource AccentBrush}" FontSize="12" Opacity="0"
                  FontWeight="SemiBold" VerticalAlignment="Center"/>
       <Grid Grid.Row="1">
         <Grid.ColumnDefinitions><ColumnDefinition Width="23"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
@@ -93,32 +94,18 @@
           <Image x:Name="AppIcon" Width="20" Height="20" Stretch="Uniform" Visibility="Collapsed"
                  RenderOptions.BitmapScalingMode="HighQuality"/>
         </Grid>
-        <TextBlock x:Name="AppTitle" FlowDirection="LeftToRight" Grid.Column="1" Margin="7,0,0,0" Foreground="{DynamicResource TextBrush}" FontSize="22" Opacity="0"
+        <TextBlock x:Name="AppTitle" FlowDirection="LeftToRight" Grid.Column="1" Margin="7,0,0,0" Foreground="{DynamicResource TextBrush}" FontSize="25" Opacity="0"
                    FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
       </Grid>
       <Grid x:Name="SummaryGrid" Grid.Row="2" Opacity="0">
         <StackPanel VerticalAlignment="Center">
           <TextBlock x:Name="SummaryText" Foreground="{DynamicResource MutedBrush}" FontSize="12.5"/>
-          <TextBlock x:Name="MemorySummaryText" Foreground="{DynamicResource MutedBrush}" FontSize="11.5" Margin="0,3,0,0"/>
+          <TextBlock x:Name="ActivityText" Margin="0,3,44,0" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource TextBrush}"/>
+          <TextBlock x:Name="MemorySummaryText" Foreground="{DynamicResource MutedBrush}" FontSize="12.5" Margin="0,3,0,0"/>
         </StackPanel>
-        <Canvas x:Name="EchoMark" Width="38" Height="26" HorizontalAlignment="Right" VerticalAlignment="Center" Opacity="0"
-                IsHitTestVisible="False">
-          <Border x:Name="EchoBack" Canvas.Left="16" Canvas.Top="1" Width="21" Height="16" BorderBrush="{DynamicResource EchoBackBrush}"
-                  BorderThickness="1" CornerRadius="3" Opacity="0.17"/>
-          <Border x:Name="EchoMiddle" Canvas.Left="9" Canvas.Top="5" Width="21" Height="16" BorderBrush="{DynamicResource EchoMiddleBrush}"
-                  BorderThickness="1" CornerRadius="3" Opacity="0.32"/>
-          <Border Canvas.Left="2" Canvas.Top="9" Width="21" Height="16" Background="{DynamicResource EchoFrontFillBrush}"
-                  BorderBrush="{DynamicResource EchoFrontBrush}" BorderThickness="1.2" CornerRadius="3" Opacity="0.9">
-            <Grid>
-              <Border Height="1" Background="{DynamicResource EchoMiddleBrush}" VerticalAlignment="Top" Margin="0,5,0,0" Opacity="0.65"/>
-              <StackPanel Orientation="Horizontal" VerticalAlignment="Top" Margin="3,2,0,0" Opacity="0.65">
-                <Ellipse Width="1.5" Height="1.5" Fill="{DynamicResource EchoFrontBrush}" Margin="0,0,2,0"/>
-                <Ellipse Width="1.5" Height="1.5" Fill="{DynamicResource EchoFrontBrush}" Margin="0,0,2,0"/>
-                <Ellipse Width="1.5" Height="1.5" Fill="{DynamicResource EchoFrontBrush}"/>
-              </StackPanel>
-            </Grid>
-          </Border>
-        </Canvas>
+        <Border x:Name="EchoMark" Width="37" Height="37" CornerRadius="12" Background="{DynamicResource SecondaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" Opacity="0">
+          <Path Data="M0,11 H5 L8,4 L12,18 L16,8 L19,11 H23" StrokeLineJoin="Round" StrokeThickness="2" Stroke="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" Width="24" Height="20"/>
+        </Border>
       </Grid>
       <local:StatusStepper x:Name="EventStepper" Grid.Row="3" Margin="0,4,0,4"/>
       <ScrollViewer Grid.Row="4" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
@@ -126,21 +113,26 @@
           <ItemsControl.ItemTemplate>
             <DataTemplate>
               <Border x:Name="ProcessCard" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}"
-                       BorderThickness="1" CornerRadius="7" Padding="11,7"
-                       Margin="0,0,0,4" MinHeight="58" Opacity="0"
+                       BorderThickness="1" CornerRadius="12" Padding="14,10"
+                       Margin="0,0,0,7" MinHeight="66" Opacity="0"
                       Loaded="OnProcessCardLoaded">
                 <Border.RenderTransform><TranslateTransform Y="5"/></Border.RenderTransform>
                 <Grid>
                   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                   <Grid>
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                    <TextBlock Text="{Binding Name}" FlowDirection="LeftToRight" Foreground="{DynamicResource TextBrush}" FontSize="13" FontWeight="SemiBold"
+                    <TextBlock Text="{Binding Name}" ToolTip="{Binding Name}" FlowDirection="LeftToRight" Foreground="{DynamicResource TextBrush}" FontSize="13" FontWeight="SemiBold"
                                TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
-                    <Button Grid.Column="1" Tag="{Binding Process}" Content="{DynamicResource L_Ignore}" Style="{StaticResource DetailsAction}"
-                            Height="24" Padding="8,0" Margin="9,-2,-2,-2" FontSize="11" Click="OnIgnoreProcess"
+                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <Button Content="{DynamicResource L_ProcessInfo}" Style="{StaticResource DetailsAction}" Margin="6,-2,0,-2" Padding="9,0"
+                            Height="27" FontSize="11.5" ToolTip="{DynamicResource L_ProcessInfo}" Click="OnInfo"
+                            CommandParameter="{Binding Process}" AutomationProperties.Name="{DynamicResource L_ProcessInfo}"/>
+                    <Button Tag="{Binding Process}" Content="{DynamicResource L_Ignore}" Style="{StaticResource DetailsAction}"
+                            Height="27" Padding="9,0" Margin="6,-2,0,-2" FontSize="11.5" Click="OnIgnoreProcess"
                             AutomationProperties.Name="{DynamicResource L_Ignore}"/>
+                    </StackPanel>
                   </Grid>
-                  <Grid Grid.Row="1" Margin="0,3,0,0">
+                  <Grid Grid.Row="1" Margin="0,7,0,0">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                     <TextBlock Grid.Column="0" Text="{Binding PidText}" FlowDirection="LeftToRight" Foreground="{DynamicResource MutedBrush}" FontSize="11.5"/>
                     <TextBlock Grid.Column="1" Text="{Binding RamText}" FlowDirection="LeftToRight" Foreground="{DynamicResource TextBrush}" FontSize="12"
@@ -157,15 +149,21 @@
           </ItemsControl.ItemTemplate>
         </ItemsControl>
       </ScrollViewer>
-      <StackPanel Grid.Row="6" Orientation="Horizontal" HorizontalAlignment="Right">
+      <WrapPanel Grid.Row="6">
+      <Button Click="OnAnalytics" Content="{DynamicResource L_Analytics}" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,10"/>
+      <Button x:Name="RulesButton" HorizontalAlignment="Left" Content="{DynamicResource L_Rules}"
+              Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,0,10" Click="OnRules"/>
+      </WrapPanel>
+      <StackPanel Grid.Row="7" Orientation="Horizontal" HorizontalAlignment="Right">
         <Button Content="{DynamicResource L_Close}" Style="{StaticResource DetailsAction}" Click="OnClose"
                 AutomationProperties.Name="{DynamicResource L_Close}" Margin="0,0,8,0"/>
         <Button x:Name="EndLeftoversButton" Style="{StaticResource SkeuoActionButtonStyle}"
+                Background="{DynamicResource DangerBrush}" BorderBrush="{DynamicResource DangerBrush}"
                 Click="OnEndLeftovers" AutomationProperties.Name="{DynamicResource L_EndLeftovers}">
           <StackPanel Orientation="Horizontal">
-            <Path Data="{StaticResource IconEndProcess}" Stroke="{DynamicResource ButtonTextBrush}" Width="15" Height="15"
+            <Path Data="{StaticResource IconEndProcess}" Stroke="{DynamicResource DangerButtonTextBrush}" Width="15" Height="15"
                   Stretch="Uniform" Margin="0,0,7,0"/>
-            <TextBlock Text="{DynamicResource L_EndLeftovers}" Foreground="{DynamicResource ButtonTextBrush}"/>
+            <TextBlock Text="{DynamicResource L_EndLeftovers}" Foreground="{DynamicResource DangerButtonTextBrush}"/>
           </StackPanel>
         </Button>
       </StackPanel>

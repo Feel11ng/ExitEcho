@@ -12,6 +12,15 @@ internal static class AppIconCache
     private static readonly Dictionary<string, BitmapSource?> Entries = new(StringComparer.OrdinalIgnoreCase);
     private static readonly Queue<string> InsertionOrder = new();
 
+    internal static void Clear()
+    {
+        lock (Entries)
+        {
+            Entries.Clear();
+            InsertionOrder.Clear();
+        }
+    }
+
     public static BitmapSource? Get(string? executablePath)
     {
         if (string.IsNullOrWhiteSpace(executablePath))

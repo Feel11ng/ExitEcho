@@ -61,7 +61,11 @@ internal static class Loc
 
     public static bool IsSupported(string language) => Codes.Contains(language);
 
-    public static void SetLanguage(string language)
+    public static void SetLanguage(string language) => SetLanguage(language, true);
+
+    internal static void LoadTrayLanguage(string language) => SetLanguage(language, false);
+
+    private static void SetLanguage(string language, bool publish)
     {
         Language = IsSupported(language) ? Languages.First(x => x.Code.Equals(language, StringComparison.OrdinalIgnoreCase)).Code : "system";
         var resolved = Language == "system" ? ResolveSystemLanguage(CultureInfo.CurrentUICulture) : Language;
@@ -69,6 +73,11 @@ internal static class Loc
         _current = resolved == "en" ? English.Value
             : Cache.TryGetValue(resolved, out var strings) ? strings : Cache[resolved] = Load(resolved);
 
+        if (publish) Publish(resolved);
+    }
+
+    private static void Publish(string resolved)
+    {
         if (System.Windows.Application.Current is { } app)
         {
             foreach (var (key, value) in English.Value)
@@ -97,9 +106,9 @@ internal static class Loc
 
     private static IReadOnlyDictionary<string, string> Load(string language)
     {
-        var uri = new Uri($"pack://application:,,,/Localization/strings.{language}.json");
-        using var stream = System.Windows.Application.GetResourceStream(uri).Stream;
-        return JsonSerializer.Deserialize<Dictionary<string, string>>(stream)
+        using var stream = typeof(Loc).Assembly.GetManifestResourceStream($"strings.{language}.json")
+            ?? throw new InvalidDataException($"Missing {language} localization.");
+        return JsonSerializer.Deserialize(stream, TrayJson.Default.DictionaryStringString)
             ?? throw new InvalidDataException($"Missing {language} localization.");
     }
 }

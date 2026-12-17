@@ -3,10 +3,14 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- Keep tiered compilation without per-method profiling. -->
+    <TieredPGO>false</TieredPGO>
+    <StartupObject>ExitEcho.App.TrayEntry</StartupObject>
     <UseWindowsForms>true</UseWindowsForms>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <PlatformTarget>x64</PlatformTarget>
+    <PlatformTarget Condition="'$(PlatformTarget)'=='' and '$(RuntimeIdentifier)'==''">x64</PlatformTarget>
     <AssemblyName>ExitEcho</AssemblyName>
     <ApplicationIcon>..\assets\ExitEcho.ico</ApplicationIcon>
   </PropertyGroup>
@@ -14,6 +18,25 @@
     <ProjectReference Include="..\ExitEcho.Core\ExitEcho.Core.csproj" />
     <Resource Include="..\assets\ExitEcho.ico" Link="Assets\ExitEcho.ico" />
     <Resource Include="..\assets\logo-*.png" Link="Assets\%(Filename)%(Extension)" />
-    <Resource Include="Localization\strings.*.json" />
+    <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="6" />
+    <EmbeddedResource Include="UpdateKey.txt" LogicalName="UpdateKey" />
+    <EmbeddedResource Include="Motion/*.br" LogicalName="Motion.%(Filename).br" />
+    <EmbeddedResource Include="Localization\strings.*.json" WithCulture="false" LogicalName="%(Filename)%(Extension)" />
   </ItemGroup>
+  <!-- Keep Microsoft's precompiled framework images intact. Only prepare our own assemblies. -->
+  <Target Name="SelectExitEchoReadyToRun" BeforeTargets="_PrepareForReadyToRunCompilation" Condition="'$(PublishReadyToRun)' == 'true'">
+    <ItemGroup>
+      <PublishReadyToRunExclude Include="%(ResolvedFileToPublish.Filename)%(ResolvedFileToPublish.Extension)"
+          Condition="'%(ResolvedFileToPublish.Extension)' == '.dll' and '%(ResolvedFileToPublish.Filename)' != 'ExitEcho' and '%(ResolvedFileToPublish.Filename)' != 'ExitEcho.Core'" />
+    </ItemGroup>
+  </Target>
+  <Target Name="BuildMotion" BeforeTargets="AssignTargetPaths" Condition="'$(RuntimeIdentifier)'!='win-arm64' and '$(RuntimeIdentifier)'!='win-x86' and '$(OS)'=='Windows_NT' and '$(DesignTimeBuild)'!='true' and '$(DisableNativeMotion)'!='true'">
+    <PropertyGroup>
+      <MotionDir>$(MSBuildProjectDirectory)\$(IntermediateOutputPath)motion</MotionDir>
+    </PropertyGroup>
+    <Exec Command="&quot;$(MSBuildProjectDirectory)\BuildMotion.cmd&quot; &quot;$(MotionDir)&quot;" />
+    <ItemGroup Condition="Exists('$(MotionDir)\ExitEcho.Motion.dll')">
+      <None Include="$(MotionDir)\ExitEcho.Motion.dll" Link="ExitEcho.Motion.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true"/>
+    </ItemGroup>
+  </Target>
 </Project>

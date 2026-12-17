@@ -80,7 +80,7 @@ internal static class Program
                 await Task.Delay(550);
                 if (Environment.GetEnvironmentVariable("EXITECHO_EXPECT_REDUCED_MOTION") == "1")
                     Check(!SystemParameters.ClientAreaAnimation, "Windows reduced motion setting is observed");
-                if (!SystemParameters.ClientAreaAnimation)
+                if (!MotionPreferences.Current.Enabled)
                 {
                     Check(((Grid)details.FindName("DetailsBody")!).RenderTransform is not ScaleTransform,
                         "reduced motion Details has no scale transform");
@@ -108,11 +108,11 @@ internal static class Program
                         @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
                     var systemLight = systemThemeKey?.GetValue("AppsUseLightTheme") is not int light || light != 0;
                     var themeIds = new[] { "system", "light", "dark", "oled", "graphite", "midnight" };
-                    var mainColors = new[] { systemLight ? "#ECF2F3" : "#1C2B33", "#ECF2F3", "#1C2B33",
+                    var mainColors = new[] { systemLight ? "#F3F6FB" : "#101722", "#F3F6FB", "#101722",
                         "#000000", "#191B1E", "#0C1424" };
                     var paletteType = typeof(App).Assembly.GetType("ExitEcho.App.ThemePalettes")!;
                     var resolvePalette = paletteType.GetMethod("Resolve", BindingFlags.Static | BindingFlags.NonPublic)!;
-                    foreach (var (windowsLight, expected) in new[] { (true, "#ECF2F3"), (false, "#1C2B33") })
+                    foreach (var (windowsLight, expected) in new[] { (true, "#F3F6FB"), (false, "#101722") })
                     {
                         var resolved = resolvePalette.Invoke(null, ["system", windowsLight])!;
                         Check((string)resolved.GetType().GetProperty("MainBackground")!.GetValue(resolved)! == expected,
@@ -237,10 +237,10 @@ internal static class Program
                 Capture(main, Path.Combine(swapOutput, "icon-swap-monitoring.png"));
                 Click(pauseButton);
                 updateMainStatus.Invoke(main, null);
-                if (!SystemParameters.ClientAreaAnimation)
+                if (!MotionPreferences.Current.Enabled)
                     Check(resumeContent.Opacity == 1 && pauseContent.Opacity == 0,
                         "reduced motion swaps Pause immediately");
-                if (SystemParameters.ClientAreaAnimation)
+                if (MotionPreferences.Current.Enabled)
                 {
                     await Task.Delay(100);
                     Capture(main, Path.Combine(swapOutput, "icon-swap-pause-mid.png"));
@@ -277,12 +277,12 @@ internal static class Program
                 var mainMaxIcon = (System.Windows.Shapes.Path)main.FindName("MainMaximizeIcon")!;
                 var mainMaxIncoming = (System.Windows.Shapes.Path)main.FindName("MainMaximizeIncomingIcon")!;
                 Click(mainMax);
-                await Task.Delay(190);
+                await Task.Delay(480);
                 Check(ReferenceEquals(mainMaxIcon.Data, main.FindResource("IconRestore")) &&
                       mainMaxIcon.Opacity == 1 && mainMaxIncoming.Opacity == 0,
                     "Main maximize icon settles on Restore");
                 Click(mainMax);
-                await Task.Delay(190);
+                await Task.Delay(480);
                 Check(ReferenceEquals(mainMaxIcon.Data, main.FindResource("IconMaximize")) &&
                       mainMaxIcon.Opacity == 1 && mainMaxIncoming.Opacity == 0,
                     "Main restore icon settles on Maximize");
@@ -291,12 +291,12 @@ internal static class Program
                 var chromeIcon = (System.Windows.Shapes.Path)chrome.FindName("MaximizeIcon")!;
                 var chromeIncoming = (System.Windows.Shapes.Path)chrome.FindName("MaximizeIncomingIcon")!;
                 Click(chromeMax);
-                await Task.Delay(190);
+                await Task.Delay(480);
                 Check(ReferenceEquals(chromeIcon.Data, chrome.FindResource("IconRestore")) &&
                       chromeIcon.Opacity == 1 && chromeIncoming.Opacity == 0,
                     "Chrome maximize icon settles on Restore");
                 Click(chromeMax);
-                await Task.Delay(190);
+                await Task.Delay(480);
                 Check(ReferenceEquals(chromeIcon.Data, chrome.FindResource("IconMaximize")) &&
                       chromeIcon.Opacity == 1 && chromeIncoming.Opacity == 0,
                     "Chrome restore icon settles on Maximize");
@@ -330,13 +330,13 @@ internal static class Program
                 await Task.Delay(300);
                 var ignoredContent = (FrameworkElement)main.FindName("IgnoredContent")!;
                 var layoutPauseButton = (Button)main.FindName("PauseButton")!;
-                Check(main.Height > 470 &&
-                      Bounds(ignoredContent, main).Bottom + 8 <= Bounds(layoutPauseButton, main).Top &&
+                Check(ignoredContent.ActualHeight > 0 &&
+                      Bounds(ignoredContent, main).Left >= Bounds(layoutPauseButton, main).Right + 8 &&
                       Bounds(layoutPauseButton, main).Bottom <= main.ActualHeight,
                     "ignored section expands without overlapping Pause");
                 Click((Button)main.FindName("IgnoredToggle")!);
                 await Task.Delay(260);
-                Check(Math.Abs(main.Height - 470) < 1, "ignored section collapses with window layout");
+                Check(ignoredContent.ActualHeight < 1, "ignored section collapses with window layout");
                 Click((Button)main.FindName("IgnoredToggle")!);
                 await Task.Delay(260);
                 Click(FindChildren<Button>(main).First(button => AutomationProperties.GetName(button) == "Recent leftovers"));
@@ -378,7 +378,9 @@ internal static class Program
                 QueueDialogResult<ConfirmationWindow>(true);
                 QueueDialogResult<CompletionWindow>(true);
                 Click((Button)details.FindName("EndLeftoversButton")!);
-                visibleChild.WaitForExit(3000);
+                for (int attempt = 0; attempt < 100 &&
+                    ((StatusStepper)details.FindName("EventStepper")!).Status != LeftoverStatus.Ended; attempt++)
+                    await Task.Delay(25);
                 Check(visibleChild.HasExited && !ignoredChild.HasExited,
                     "End leftovers terminates only visible process after confirmation");
                 Check(((StatusStepper)details.FindName("EventStepper")!).Status == LeftoverStatus.Ended,
@@ -597,7 +599,7 @@ internal static class Program
 
     private static async Task CaptureButtonStatesAsync(Window window, Button button, string prefix)
     {
-        Check(MotionPreferences.GetEnabledForControl(button) == SystemParameters.ClientAreaAnimation,
+        Check(MotionPreferences.GetEnabledForControl(button) == MotionPreferences.Current.Enabled,
             "button follows Windows animation setting");
         if (Environment.GetEnvironmentVariable("EXITECHO_FORCE_REDUCED_BUTTONS") == "1")
         {

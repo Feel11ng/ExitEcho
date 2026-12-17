@@ -25,7 +25,7 @@ public sealed record IgnoredRule(string AppName, string? ExecutablePath = null, 
 
 public static class IgnoreStore
 {
-    private sealed record Document(string[] Apps, IgnoredRule[] Processes);
+    internal sealed record Document(string[] Apps, IgnoredRule[] Processes);
 
     public static IReadOnlyList<IgnoredRule> Load(string path, string? legacyPath = null)
     {
@@ -36,13 +36,13 @@ public static class IgnoreStore
         var rules = new List<IgnoredRule>();
         if (document.RootElement.ValueKind == JsonValueKind.Array)
         {
-            foreach (var name in JsonSerializer.Deserialize<string[]>(document.RootElement.GetRawText()) ?? [])
+            foreach (var name in document.RootElement.Deserialize(TrayJson.Default.StringArray) ?? [])
                 if (!string.IsNullOrWhiteSpace(name))
                     rules.Add(new IgnoredRule(name));
         }
         else
         {
-            var data = JsonSerializer.Deserialize<Document>(document.RootElement.GetRawText())
+            var data = document.RootElement.Deserialize(TrayJson.Default.Document)
                 ?? throw new JsonException("Invalid ignored rules document.");
             foreach (var name in data.Apps ?? [])
                 if (!string.IsNullOrWhiteSpace(name))
@@ -63,7 +63,7 @@ public static class IgnoreStore
         var temp = path + ".tmp";
         try
         {
-            File.WriteAllText(temp, JsonSerializer.Serialize(document));
+            File.WriteAllText(temp, JsonSerializer.Serialize(document, TrayJson.Default.Document));
             File.Move(temp, path, true);
         }
         finally

@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Runtime.InteropServices;
 using System.Windows;
 
 namespace ExitEcho.App;
@@ -23,7 +24,40 @@ public sealed class MotionPreferences : INotifyPropertyChanged
     public static void SetEnabledForControl(DependencyObject element, bool value) =>
         element.SetValue(EnabledForControlProperty, value);
 
-    public bool Enabled => SystemParameters.ClientAreaAnimation;
+    [DllImport("ExitEcho.Motion.dll"), DefaultDllImportSearchPaths(DllImportSearchPath.ApplicationDirectory | DllImportSearchPath.System32)]
+    private static extern int HasHardwareAdapter();
+
+    // A missing probe is different from a confirmed software adapter.
+    private static readonly Lazy<bool?> Hardware = new(() =>
+    {
+        try { return HasHardwareAdapter() switch { 1 => true, 0 => false, _ => (bool?)null }; }
+        catch (Exception e) when (e is DllNotFoundException or EntryPointNotFoundException or BadImageFormatException)
+        { return null; }
+    });
+
+    internal static bool SoftwareAdapter => Hardware.Value == false;
+
+    private static bool DetectEconomy()
+    {
+        if (Environment.ProcessorCount <= 2 || GC.GetGCMemoryInfo().TotalAvailableMemoryBytes <= 4L * 1024 * 1024 * 1024 ||
+            SystemParameters.IsRemoteSession || (System.Windows.Media.RenderCapability.Tier >> 16) < 2)
+            return true;
+        return Hardware.Value != true;
+    }
+
+    private readonly Lazy<bool> _economy = new(DetectEconomy);
+    internal bool AutoEconomy => _economy.Value;
+    internal string Mode { get; private set; } = "auto";
+    public bool Enabled => SystemParameters.ClientAreaAnimation &&
+        (Mode == "full" || (Mode == "auto" && !AutoEconomy));
+
+    internal void SetMode(string mode)
+    {
+        mode = mode is "eco" or "full" ? mode : "auto";
+        if (Mode == mode) return;
+        Mode = mode;
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Enabled)));
+    }
 
     public event PropertyChangedEventHandler? PropertyChanged;
 

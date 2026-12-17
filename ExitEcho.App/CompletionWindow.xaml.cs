@@ -13,6 +13,11 @@ public partial class CompletionWindow : Window
     public CompletionWindow(int ended, int listed)
     {
         InitializeComponent();
+        if (ended < listed)
+        {
+            ResultIcon.Data = (Geometry)FindResource("IconWarning");
+            ResultIcon.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, "DangerBrush");
+        }
         _ended = ended;
         _listed = listed;
         RefreshLocalization();

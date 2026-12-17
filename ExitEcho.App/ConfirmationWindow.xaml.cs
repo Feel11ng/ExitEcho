@@ -8,6 +8,16 @@ public partial class ConfirmationWindow : Window
     private readonly string _appName;
     private readonly int _processCount;
 
+    internal ConfirmationWindow(string appName, IReadOnlyList<ExitEcho.Core.LeftoverProcess> items)
+        : this(appName, items.Count)
+    {
+        Targets.Visibility = Visibility.Visible;
+        TargetList.ItemsSource = items.Select(p => new
+        {
+            p.Name, Id = Loc.Format("PidValue", p.Pid), Path = p.ImagePath ?? p.Name
+        }).ToArray();
+    }
+
     public ConfirmationWindow(string appName, int processCount)
     {
         InitializeComponent();

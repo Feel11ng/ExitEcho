@@ -1,0 +1,42 @@
+<Window x:Class="ExitEcho.App.RulesWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:ExitEcho.App"
+        Title="{DynamicResource L_Rules}" Width="550" Height="465" MinWidth="420" MinHeight="330"
+        Style="{StaticResource UtilityWindowStyle}" FlowDirection="{DynamicResource LocalFlowDirection}"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="42"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+    <local:ChromeTitleBar/>
+    <StackPanel Grid.Row="1" Margin="22,10,22,12">
+      <TextBlock Text="{DynamicResource L_Rules}" FontSize="21" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"/>
+      <TextBlock x:Name="Hint" Margin="0,8,0,0" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}"/>
+    </StackPanel>
+    <ScrollViewer Grid.Row="2" Margin="20,0,16,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <ItemsControl x:Name="Rows">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10"
+                    Padding="14" Background="{DynamicResource SurfaceBrush}" Margin="1,2,5,8">
+              <StackPanel>
+                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"
+                           FlowDirection="LeftToRight" TextWrapping="Wrap" FontSize="14"/>
+                <TextBlock Text="{Binding Paths}" TextWrapping="Wrap" FlowDirection="LeftToRight"
+                           FontSize="11.5" Foreground="{DynamicResource MutedBrush}" Margin="0,6,0,10"/>
+                <WrapPanel>
+                  <Button Content="{Binding Action}" Tag="{Binding Key}" Click="Toggle" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,8,2"/>
+                  <Button Content="{DynamicResource L_DeleteRule}" Visibility="{Binding CanDelete}" Tag="{Binding Key}"
+                          Click="Remove" Style="{StaticResource SecondaryButtonStyle}"/>
+                </WrapPanel>
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+    <Button Grid.Row="3" Content="{DynamicResource L_Close}" IsCancel="True" HorizontalAlignment="Right"
+            Margin="20,12,22,18" Style="{StaticResource SecondaryButtonStyle}"/>
+  </Grid>
+</Window>

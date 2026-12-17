@@ -33,7 +33,6 @@ public partial class NotificationWindow : Window
         InitializeComponent();
         _app = app;
         _leftover = leftover;
-        UpdateAppIdentity();
         RefreshLocalization();
         Loc.LanguageChanged += RefreshLocalization;
         SourceInitialized += (_, _) => _app.ApplyWindowTheme(this);
@@ -43,6 +42,7 @@ public partial class NotificationWindow : Window
 
     private void RefreshLocalization()
     {
+        UpdateAppIdentity();
         var count = _leftover.Processes.Count;
         ProcessText.Text = Loc.Format(Loc.PluralKey("ProcessRemain", count), count);
         CountText.Visibility = Loc.Culture.TwoLetterISOLanguageName == "ar"
@@ -55,11 +55,10 @@ public partial class NotificationWindow : Window
     {
         var oldCount = AnimatedCount;
         _leftover = leftover;
-        UpdateAppIdentity();
         RefreshLocalization();
         BeginAnimation(AnimatedCountProperty, null);
         AnimatedCount = leftover.Processes.Count;
-        if (SystemParameters.ClientAreaAnimation && Math.Abs(oldCount - AnimatedCount) > 0.5)
+        if (MotionPreferences.Current.Enabled && Math.Abs(oldCount - AnimatedCount) > 0.5)
             BeginAnimation(AnimatedCountProperty, new DoubleAnimation(oldCount, AnimatedCount,
                 TimeSpan.FromMilliseconds(140))
             { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
@@ -69,7 +68,7 @@ public partial class NotificationWindow : Window
 
     private void UpdateAppIdentity()
     {
-        AppNameText.Text = _leftover.AppName;
+        AppNameText.Text = _leftover.AppName + (_leftover.Game ? " · " + Loc.Get("Game") : "");
         AppIcon.Source = AppIconCache.Get(_leftover.ExecutablePath);
         AppIcon.Visibility = AppIcon.Source is null ? Visibility.Collapsed : Visibility.Visible;
         AppIconFallback.Visibility = AppIcon.Source is null ? Visibility.Visible : Visibility.Collapsed;
@@ -96,7 +95,7 @@ public partial class NotificationWindow : Window
     {
         PreludeWindow.Opacity = 0;
         ToastScale.ScaleX = ToastScale.ScaleY = 1;
-        var motion = SystemParameters.ClientAreaAnimation;
+        var motion = MotionPreferences.Current.Enabled;
         ToastCard.BeginAnimation(OpacityProperty, Fade(0, 1, motion ? 200 : 120));
         if (motion)
             ToastSlide.BeginAnimation(TranslateTransform.YProperty, Move(6, 0, 200));
@@ -132,7 +131,7 @@ public partial class NotificationWindow : Window
 
     private void OnDetailsEnter(object sender, System.Windows.Input.MouseEventArgs e)
     {
-        if (!SystemParameters.ClientAreaAnimation) return;
+        if (!MotionPreferences.Current.Enabled) return;
         ((TranslateTransform)((TransformGroup)DetailsArrow.RenderTransform).Children[1])
             .BeginAnimation(TranslateTransform.XProperty, EaseTo(3));
     }
@@ -140,7 +139,7 @@ public partial class NotificationWindow : Window
     private void OnDetailsLeave(object sender, System.Windows.Input.MouseEventArgs e)
     {
         var offset = (TranslateTransform)((TransformGroup)DetailsArrow.RenderTransform).Children[1];
-        if (!SystemParameters.ClientAreaAnimation) { offset.X = 0; return; }
+        if (!MotionPreferences.Current.Enabled) { offset.X = 0; return; }
         offset.BeginAnimation(TranslateTransform.XProperty, EaseTo(0));
     }
 
@@ -160,7 +159,7 @@ public partial class NotificationWindow : Window
     private void CloseWithMotion(Action action)
     {
         _closing = true;
-        if (!SystemParameters.ClientAreaAnimation)
+        if (!MotionPreferences.Current.Enabled)
         {
             action();
             return;

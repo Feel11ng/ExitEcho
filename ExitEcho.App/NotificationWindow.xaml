@@ -7,6 +7,7 @@
         AllowsTransparency="True" Background="Transparent" ShowActivated="False">
   <Window.Resources>
     <Style x:Key="NoticeAction" TargetType="Button">
+      <Setter Property="FocusVisualStyle" Value="{StaticResource KeyboardRing}"/>
       <Setter Property="app:MotionPreferences.EnabledForControl" Value="{Binding Enabled, Source={x:Static app:MotionPreferences.Current}}"/>
       <Setter Property="Height" Value="28"/>
       <Setter Property="Padding" Value="11,0"/>
@@ -86,7 +87,7 @@
       </Border>
     </Canvas>
     <Border x:Name="ToastCard" Margin="12" Padding="15" Background="{DynamicResource NotificationBackgroundBrush}"
-            BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="9" Opacity="0"
+            BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="14" Opacity="0"
             RenderTransformOrigin="0.5,0.5">
       <Border.Effect><DropShadowEffect Color="#09131B" BlurRadius="15" ShadowDepth="4" Opacity="0.16"/></Border.Effect>
       <Border.RenderTransform>
@@ -98,68 +99,55 @@
       <Grid>
         <Grid.RowDefinitions><RowDefinition Height="20"/><RowDefinition Height="94"/><RowDefinition Height="32"/></Grid.RowDefinitions>
         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-          <Image Source="/Assets/logo-20.png" Width="19" Height="19" Margin="0,0,9,0"
+          <Image Source="/ExitEcho;component/Assets/logo-20.png" Width="19" Height="19" Margin="0,0,9,0"
                  RenderOptions.BitmapScalingMode="Fant" SnapsToDevicePixels="True"/>
           <TextBlock Text="{DynamicResource L_Brand}" Foreground="{DynamicResource TextBrush}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
         </StackPanel>
         <Grid Grid.Row="1" Margin="0,5,0,0">
           <Grid.ColumnDefinitions><ColumnDefinition Width="88"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
           <Canvas Width="88" Height="83" VerticalAlignment="Center" HorizontalAlignment="Left" IsHitTestVisible="False">
-            <Border x:Name="EchoBack" Canvas.Left="23" Canvas.Top="8" Width="63" Height="47"
-                    BorderBrush="{DynamicResource EchoBackBrush}" BorderThickness="1" CornerRadius="7" Opacity="0">
+            <Border x:Name="EchoBack" Canvas.Left="2" Canvas.Top="0" Width="82" Height="82" Background="{DynamicResource AccentBrush}" CornerRadius="41" Opacity="0">
               <Border.RenderTransform><TranslateTransform/></Border.RenderTransform>
             </Border>
-            <Border x:Name="EchoMiddle" Canvas.Left="13" Canvas.Top="17" Width="63" Height="47"
-                    BorderBrush="{DynamicResource EchoMiddleBrush}" BorderThickness="1" CornerRadius="7" Opacity="0">
+            <Border x:Name="EchoMiddle" Canvas.Left="10" Canvas.Top="8" Width="66" Height="66" CornerRadius="33" Background="{DynamicResource AccentBrush}" Opacity="0">
               <Border.RenderTransform><TranslateTransform/></Border.RenderTransform>
             </Border>
-            <Border Canvas.Left="3" Canvas.Top="26" Width="63" Height="47" Background="{DynamicResource EchoFrontFillBrush}"
-                    BorderBrush="{DynamicResource EchoFrontBrush}" BorderThickness="1.7" CornerRadius="7">
+            <Border Canvas.Left="17" Canvas.Top="15" Width="52" Height="52" CornerRadius="26" Background="{DynamicResource SurfaceBrush}">
               <Grid>
-                <Border Height="1" Background="{DynamicResource EchoMiddleBrush}" VerticalAlignment="Top" Margin="0,12,0,0"/>
-                <TextBlock Text="•••" Foreground="{DynamicResource EchoFrontBrush}" FontSize="10" Margin="8,-2,0,0"
-                           HorizontalAlignment="Left" VerticalAlignment="Top"/>
-                <Border Width="17" Height="17" Background="{DynamicResource SecondaryBrush}" BorderBrush="{DynamicResource BorderBrush}"
-                        BorderThickness="1" CornerRadius="5" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,12,0,0">
-                  <Grid>
-                    <Path x:Name="AppIconFallback" Data="{StaticResource IconAppWindow}" Stroke="{DynamicResource TextBrush}"
-                          Width="12" Height="12" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                    <Image x:Name="AppIcon" Width="15" Height="15" Stretch="Uniform" Visibility="Collapsed"
-                           RenderOptions.BitmapScalingMode="HighQuality"/>
-                  </Grid>
-                </Border>
+                <Path x:Name="AppIconFallback" Data="{StaticResource IconAppWindow}" Stroke="{DynamicResource AccentBrush}" Width="25" Height="25" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <Image x:Name="AppIcon" Width="32" Height="32" Stretch="Uniform" Visibility="Collapsed" RenderOptions.BitmapScalingMode="HighQuality"/>
               </Grid>
             </Border>
           </Canvas>
           <StackPanel x:Name="TextContent" Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center" Opacity="0">
-            <TextBlock x:Name="AppNameText" FlowDirection="LeftToRight" Foreground="{DynamicResource TextBrush}" FontSize="17" FontWeight="SemiBold"
+            <TextBlock x:Name="AppNameText" FlowDirection="LeftToRight" Foreground="{DynamicResource TextBrush}" FontSize="18" FontWeight="SemiBold"
                        TextTrimming="CharacterEllipsis" Margin="0,0,0,6"/>
             <StackPanel Orientation="Horizontal">
               <TextBlock x:Name="CountText" FlowDirection="LeftToRight" Text="0" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold"/>
               <TextBlock x:Name="ProcessText" Foreground="{DynamicResource MutedBrush}" FontSize="12.5" Margin="4,0,0,0"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal" Margin="0,11,0,0">
-              <TextBlock x:Name="RamText" FlowDirection="LeftToRight" Foreground="{DynamicResource TextBrush}" FontSize="12" FontWeight="SemiBold" Opacity="0"/>
+              <TextBlock x:Name="RamText" FlowDirection="LeftToRight" Foreground="{DynamicResource AccentBrush}" FontSize="12" FontWeight="SemiBold" Opacity="0"/>
               <StackPanel x:Name="DetectedStatus" Orientation="Horizontal" Margin="13,0,0,0" Opacity="0">
                 <Ellipse Width="5" Height="5" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,5,0"/>
-                <TextBlock Text="{DynamicResource L_DetectedJustNow}" Foreground="{DynamicResource MutedBrush}" FontSize="10.5"/>
+                <TextBlock Text="{DynamicResource L_DetectedJustNow}" Foreground="{DynamicResource MutedBrush}" FontSize="11.5"/>
               </StackPanel>
             </StackPanel>
           </StackPanel>
         </Grid>
         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom">
-          <Button Style="{StaticResource NoticeAction}" Click="OnIgnore" AutomationProperties.Name="{DynamicResource L_Ignore}" Margin="0,0,7,0">
+          <Button Style="{StaticResource NoticeAction}" Height="32" Click="OnIgnore" AutomationProperties.Name="{DynamicResource L_Ignore}" Margin="0,0,7,0">
             <StackPanel Orientation="Horizontal">
               <Path Data="{StaticResource IconIgnored}" Stroke="{DynamicResource TextBrush}" Width="15" Height="15"
                     Stretch="Uniform" Margin="0,0,5,0"/>
               <TextBlock Text="{DynamicResource L_Ignore}" Foreground="{DynamicResource TextBrush}"/>
             </StackPanel>
           </Button>
-          <Button Style="{StaticResource NoticeAction}" Click="OnDetails" AutomationProperties.Name="{DynamicResource L_Details}"
+          <Button Style="{StaticResource PrimaryButtonStyle}" Padding="14,0" Click="OnDetails" AutomationProperties.Name="{DynamicResource L_Details}"
                   MouseEnter="OnDetailsEnter" MouseLeave="OnDetailsLeave">
             <StackPanel Orientation="Horizontal">
-              <TextBlock Text="{DynamicResource L_Details}" Foreground="{DynamicResource TextBrush}"/>
-              <Path x:Name="DetailsArrow" Data="{StaticResource IconChevron}" Stroke="{DynamicResource MutedBrush}" Width="15" Height="15"
+              <TextBlock Text="{DynamicResource L_Details}" Foreground="{DynamicResource ButtonTextBrush}"/>
+              <Path x:Name="DetailsArrow" Data="{StaticResource IconChevron}" Stroke="{DynamicResource ButtonTextBrush}" Width="15" Height="15"
                     Stretch="Uniform" Margin="5,0,0,0" RenderTransformOrigin="0.5,0.5">
                 <Path.RenderTransform><TransformGroup><RotateTransform Angle="-90"/><TranslateTransform/></TransformGroup></Path.RenderTransform>
               </Path>

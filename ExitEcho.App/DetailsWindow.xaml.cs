@@ -1,5 +1,3 @@
-using System.ComponentModel;
-using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -15,7 +13,7 @@ public partial class DetailsWindow : Window
     private IReadOnlyList<LeftoverProcess> _visibleProcesses;
     private int _animatedCards;
     private bool _removingProcess;
-    internal event Action<int>? LeftoversEnded;
+    internal event Action<IReadOnlyList<LeftoverProcess>>? LeftoversEnded;
 
     public DetailsWindow(LeftoverEvent leftover, Window? origin = null)
     {
@@ -45,17 +43,23 @@ public partial class DetailsWindow : Window
 
     private void RefreshLocalization()
     {
+        ActivityText.Text = _visibleProcesses.Any(p => p.SharedLauncher) ? Loc.Get("LauncherHint") :
+            _leftover.ActiveIo ? Loc.Get("ActiveIo") :
+            _leftover.RootRunning ? Loc.Get("RootRunning") : "";
+        ActivityText.Visibility = ActivityText.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
         SummaryText.Text = Loc.Format(Loc.PluralKey("DetailsSummary", _visibleProcesses.Count), _visibleProcesses.Count);
         MemorySummaryText.Text = Loc.Format("MemorySummary", Math.Ceiling(
             _visibleProcesses.Sum(process => process.WorkingSetBytes) / 1_000_000d));
         ProcessesList.ItemsSource = _visibleProcesses.Select(process => new
         {
             Process = process,
-            process.Name,
+            Name = process.SharedLauncher ? process.Name + " · " +
+                Loc.Get(process.LauncherHelper ? "LauncherHelper" : "Launcher") : process.Name,
             PidText = Loc.Format("PidValue", process.Pid),
             RamText = Loc.Format("RamValuePrecise", process.WorkingSetBytes / 1_000_000d)
         }).ToArray();
-        EndLeftoversButton.IsEnabled = _visibleProcesses.Count > 0;
+        EndLeftoversButton.IsEnabled = _visibleProcesses.Any(p => !p.SharedLauncher);
+        RulesButton.Visibility = Choices(_visibleProcesses).Length > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     internal void ApplyIgnoredRules(IEnumerable<IgnoredRule> rules)
@@ -68,12 +72,18 @@ public partial class DetailsWindow : Window
         RefreshLocalization();
     }
 
+    private void OnInfo(object sender, RoutedEventArgs e)
+    {
+        if (sender is System.Windows.Controls.Button { CommandParameter: LeftoverProcess process })
+            new ProcessInfoWindow(_leftover, process) { Owner = this }.ShowDialog();
+    }
+
     private void OnIgnoreProcess(object sender, RoutedEventArgs e)
     {
         if (sender is System.Windows.Controls.Button { Tag: LeftoverProcess process })
         {
             if (_removingProcess) return;
-            if (!SystemParameters.ClientAreaAnimation)
+            if (!MotionPreferences.Current.Enabled)
             {
                 ((App)System.Windows.Application.Current).IgnoreProcess(_leftover, process);
                 return;
@@ -111,7 +121,7 @@ public partial class DetailsWindow : Window
 
     private void AnimateOpen()
     {
-            if (!SystemParameters.ClientAreaAnimation)
+            if (!MotionPreferences.Current.Enabled)
             {
                 BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(120)));
                 HeaderOverline.Opacity = AppTitle.Opacity = SummaryGrid.Opacity = EchoMark.Opacity = 1;
@@ -133,8 +143,7 @@ public partial class DetailsWindow : Window
             FadeIn(SummaryGrid, 135, 220);
             FadeIn(EchoMark, 205, 240);
 
-            StartEchoPulse(EchoBack, 0.17, 0.24, 1.5, 2100);
-            StartEchoPulse(EchoMiddle, 0.32, 0.39, 0.8, 1700);
+
     }
 
     private static void FadeIn(UIElement element, int delayMs, int durationMs)
@@ -146,31 +155,10 @@ public partial class DetailsWindow : Window
         });
     }
 
-    private static void StartEchoPulse(Border layer, double initialOpacity, double peakOpacity,
-        double travel, int durationMs)
-    {
-        var duration = TimeSpan.FromMilliseconds(durationMs);
-        var ease = new SineEase { EasingMode = EasingMode.EaseInOut };
-        layer.BeginAnimation(OpacityProperty, new DoubleAnimation(initialOpacity, peakOpacity, duration)
-        {
-            AutoReverse = true,
-            RepeatBehavior = RepeatBehavior.Forever,
-            EasingFunction = ease
-        });
-        var offset = new TranslateTransform();
-        layer.RenderTransform = offset;
-        offset.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(0, travel, duration)
-        {
-            AutoReverse = true,
-            RepeatBehavior = RepeatBehavior.Forever,
-            EasingFunction = ease
-        });
-    }
-
     private void OnProcessCardLoaded(object sender, RoutedEventArgs e)
     {
         var card = (Border)sender;
-        if (!SystemParameters.ClientAreaAnimation)
+        if (!MotionPreferences.Current.Enabled)
         {
             card.Opacity = 1;
             card.RenderTransform = new TranslateTransform();
@@ -185,49 +173,64 @@ public partial class DetailsWindow : Window
             new DoubleAnimation(4, 0, TimeSpan.FromMilliseconds(210)) { BeginTime = delay, EasingFunction = ease });
     }
 
+    private RuleKey[] Choices(IEnumerable<LeftoverProcess> items) => items
+        .Select(p => RuleKey.For(_leftover, p)).OfType<RuleKey>().Distinct().ToArray();
+
+    private void OnAnalytics(object sender, RoutedEventArgs e) =>
+        ((App)System.Windows.Application.Current).OpenMetrics(_leftover);
+
+    private void OnRules(object sender, RoutedEventArgs e) =>
+        new RulesWindow((App)System.Windows.Application.Current, this, Choices(_visibleProcesses)).ShowDialog();
+
     private void OnClose(object sender, RoutedEventArgs e) => Close();
 
     private async void OnEndLeftovers(object sender, RoutedEventArgs e)
     {
-        var processes = _visibleProcesses.ToArray();
+        var processes = _visibleProcesses.Where(p => !p.SharedLauncher).ToArray();
         if (processes.Length == 0)
             return;
-        var confirmation = new ConfirmationWindow(_leftover.AppName, processes.Length) { Owner = this };
+        var confirmation = new ConfirmationWindow(_leftover.AppName, processes) { Owner = this };
         if (confirmation.ShowDialog() != true)
             return;
-        processes = _visibleProcesses.ToArray();
-        if (processes.Length == 0)
-            return;
-
-        var ended = 0;
+        // A modal dialog runs a nested message loop. Never add new targets after consent.
+        processes = processes.Intersect(_visibleProcesses).ToArray();
+        if (processes.Length == 0) return;
+        IsEnabled = false;
+        var completed = new List<LeftoverProcess>();
         foreach (var item in processes)
         {
-            try
-            {
-                using var process = Process.GetProcessById(item.Pid);
-                if (process.HasExited ||
-                    Math.Abs(process.StartTime.ToUniversalTime().Ticks - item.StartUtcTicks) > TimeSpan.TicksPerMillisecond)
-                    continue;
-                process.Kill(entireProcessTree: false);
-                ended++;
-            }
-            catch (Exception exception) when (exception is ArgumentException or InvalidOperationException or Win32Exception)
-            {
-            }
+            if (!IsVisible || !_visibleProcesses.Contains(item)) continue;
+            var bytes = PassiveMonitor.CurrentMemory(item) ?? item.WorkingSetBytes;
+            if (await Task.Run(() => PassiveMonitor.EndConfirmed(item)))
+                completed.Add(item with { WorkingSetBytes = bytes });
         }
 
-        LeftoversEnded?.Invoke(ended);
-
-        if (ended > 0)
+        var ended = completed.Count;
+        if (ended > 0) LeftoversEnded?.Invoke(completed);
+        if (ended == processes.Length)
         {
             EventStepper.Status = LeftoverStatus.Ended;
             EndLeftoversButton.IsEnabled = false;
-            if (SystemParameters.ClientAreaAnimation)
+            if (MotionPreferences.Current.Enabled)
                 await Task.Delay(230);
         }
 
+        if (!IsVisible) return;
+        IsEnabled = true;
         var result = new CompletionWindow(ended, processes.Length) { Owner = this };
         result.ShowDialog();
+        var app = (App)System.Windows.Application.Current;
+        if (IsVisible && completed.Count != 0 && app.Automation.Error == null)
+        {
+            try
+            {
+                var suggestions = app.Automation.Manual(Choices(completed));
+                if (suggestions.Count > 0)
+                    new RulesWindow(app, this, suggestions.ToArray(), true).ShowDialog();
+            }
+            catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
+            { System.Windows.MessageBox.Show(this, Loc.Format("SettingsSaveFailed", ex.Message)); }
+        }
         Close();
     }
 }

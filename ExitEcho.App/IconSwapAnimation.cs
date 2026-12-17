@@ -12,7 +12,7 @@ internal static class IconSwapAnimation
         if (ReferenceEquals(current.Data, geometry) && incoming.Opacity < 0.01)
             return;
 
-        if (!animate || !SystemParameters.ClientAreaAnimation || !current.IsLoaded ||
+        if (!animate || !MotionPreferences.Current.Enabled || !current.IsLoaded ||
             (ReferenceEquals(current.Data, geometry) && incoming.Opacity < 0.01))
         {
             Stop(current);

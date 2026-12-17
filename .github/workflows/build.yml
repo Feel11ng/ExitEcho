@@ -49,8 +49,17 @@ jobs:
           & dotnet 'tests/ExitEchoIgnoreTests/bin/Release/net10.0-windows/ExitEchoIgnoreTests.dll'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+      - name: Verify game detection and embedded signatures
+        run: dotnet run --project tests/ExitEchoGamingTests -c Release -- basic
+
+      - name: Verify resource sampling
+        run: dotnet run --project tests/ExitEchoAnalyticsTests -c Release
+
+      - name: Verify process guards
+        run: dotnet run --project tests/ExitEchoMonitorTests -c Release -- guards
+
       - name: Publish portable win-x64
-        run: dotnet publish ExitEcho.App/ExitEcho.App.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:PlatformTarget=x64 --output "${{ runner.temp }}/ExitEcho-win-x64"
+        run: ./ExitEcho.Native/publish.ps1 -Arch x64 -OutputDir "${{ runner.temp }}/ExitEcho-win-x64"
 
       - name: Check version, architecture and portable EXE
         shell: pwsh
@@ -64,7 +73,7 @@ jobs:
           foreach ($file in $files) {
             if (-not (Test-Path -LiteralPath $file)) { throw "Missing build output: $file" }
             $version = (Get-Item -LiteralPath $file).VersionInfo
-            if ($version.FileVersion -ne '0.4.0.0' -or $version.ProductVersion -ne '0.4.0') {
+            if ($version.FileVersion -ne '1.0.0.0' -or $version.ProductVersion -ne '1.0.0') {
               throw "Wrong version for $file`: file=$($version.FileVersion), product=$($version.ProductVersion)"
             }
           }
@@ -81,7 +90,7 @@ jobs:
             $files[2]
           )) {
             $assembly = [System.Reflection.AssemblyName]::GetAssemblyName((Resolve-Path -LiteralPath $assemblyFile))
-            if ($assembly.Version.ToString() -ne '0.4.0.0') {
+            if ($assembly.Version.ToString() -ne '1.0.0.0') {
               throw "Wrong assembly version for $assemblyFile`: $($assembly.Version)"
             }
           }

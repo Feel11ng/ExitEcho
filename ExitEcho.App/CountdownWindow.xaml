@@ -1,0 +1,23 @@
+<Window x:Class="ExitEcho.App.CountdownWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{DynamicResource L_Rules}" WindowStyle="None" ResizeMode="NoResize" ShowActivated="False"
+        Background="{DynamicResource BackgroundBrush}" FlowDirection="{DynamicResource LocalFlowDirection}"
+        Topmost="True" Width="380" SizeToContent="Height" ShowInTaskbar="False" WindowStartupLocation="Manual">
+  <Border Padding="18" BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}">
+    <StackPanel>
+      <TextBlock Text="{DynamicResource L_Rules}" FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}"/>
+      <TextBlock x:Name="Targets" Margin="0,8,0,14" FontSize="15" TextWrapping="Wrap" MaxHeight="90"
+                 FlowDirection="LeftToRight" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextBrush}"/>
+      <DockPanel>
+        <Button Content="{DynamicResource L_Cancel}" DockPanel.Dock="Right" IsCancel="True" Click="OnCancel" Style="{StaticResource SecondaryButtonStyle}"/>
+        <TextBlock x:Name="Remaining" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center" FontWeight="SemiBold"/>
+      </DockPanel>
+      <Border Margin="0,14,0,0" Height="4" Background="{DynamicResource BorderBrush}" CornerRadius="2">
+        <Border Background="{DynamicResource AccentBrush}" CornerRadius="2">
+          <Border.RenderTransform><ScaleTransform x:Name="TimeLeft"/></Border.RenderTransform>
+        </Border>
+      </Border>
+    </StackPanel>
+  </Border>
+</Window>

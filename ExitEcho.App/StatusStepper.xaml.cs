@@ -27,7 +27,7 @@ public partial class StatusStepper : System.Windows.Controls.UserControl
     {
         Loc.LanguageChanged += UpdateLabels;
         UpdateStatus(animate: false);
-        if (!SystemParameters.ClientAreaAnimation)
+        if (!MotionPreferences.Current.Enabled)
             return;
 
         var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
@@ -58,7 +58,7 @@ public partial class StatusStepper : System.Windows.Controls.UserControl
         var completed = Status != LeftoverStatus.Detected;
         var wasCompleted = _displayedStatus != LeftoverStatus.Detected;
         _displayedStatus = Status;
-        if (!SystemParameters.ClientAreaAnimation || !animate)
+        if (!MotionPreferences.Current.Enabled || !animate)
         {
             var line = (ScaleTransform)AccentProgress.RenderTransform;
             line.BeginAnimation(ScaleTransform.ScaleXProperty, null);

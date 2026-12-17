@@ -24,7 +24,7 @@
   <LinearGradientBrush x:Key="NotificationBackgroundBrush" StartPoint="0,0" EndPoint="0,1">
     <GradientStop Color="#FFFFFF" Offset="0"/><GradientStop Color="#F5F8F9" Offset="1"/>
   </LinearGradientBrush>
-  <CornerRadius x:Key="ControlRadius">7</CornerRadius>
+  <CornerRadius x:Key="ControlRadius">12</CornerRadius>
   <CornerRadius x:Key="CardRadius">8</CornerRadius>
 
   <Style TargetType="TextBlock">
@@ -49,12 +49,36 @@
     <Setter Property="FontSize" Value="12"/>
   </Style>
 
+  <Style x:Key="KeyboardRing">
+    <Setter Property="Control.Template">
+      <Setter.Value>
+        <ControlTemplate>
+          <Border CornerRadius="10" BorderBrush="{DynamicResource FocusBrush}" BorderThickness="2" Margin="-3" IsHitTestVisible="False"/>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style TargetType="ToolTip">
+    <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+    <Setter Property="FontSize" Value="12"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ToolTip">
+          <Border CornerRadius="8" Padding="11,7" BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}" Background="{TemplateBinding Background}">
+            <ContentPresenter MaxWidth="420"/>
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
   <Style x:Key="PrimaryButtonStyle" TargetType="Button">
+    <Setter Property="FocusVisualStyle" Value="{StaticResource KeyboardRing}"/>
     <Setter Property="app:MotionPreferences.EnabledForControl" Value="{Binding Enabled, Source={x:Static app:MotionPreferences.Current}}"/>
     <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
     <Setter Property="Foreground" Value="{DynamicResource ButtonTextBrush}"/>
     <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
-    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="BorderThickness" Value="0"/>
     <Setter Property="FontFamily" Value="Segoe UI Variable, Segoe UI"/>
     <Setter Property="FontSize" Value="12.5"/>
     <Setter Property="FontWeight" Value="SemiBold"/>
@@ -91,8 +115,12 @@
                 <DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="0.10" Duration="0:0:0.09"/>
               </Storyboard></BeginStoryboard></MultiTrigger.EnterActions>
               <MultiTrigger.ExitActions><BeginStoryboard><Storyboard>
-                <DoubleAnimation Storyboard.TargetName="Shell" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.12"/>
-                <DoubleAnimation Storyboard.TargetName="Shell" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.12"/>
+                <DoubleAnimation Storyboard.TargetName="Shell" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.21">
+                  <DoubleAnimation.EasingFunction><BackEase EasingMode="EaseOut" Amplitude="0.35"/></DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+                <DoubleAnimation Storyboard.TargetName="Shell" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.21">
+                  <DoubleAnimation.EasingFunction><BackEase EasingMode="EaseOut" Amplitude="0.35"/></DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
                 <DoubleAnimation Storyboard.TargetName="HoverLayer" Storyboard.TargetProperty="Opacity" To="0.055" Duration="0:0:0.10"/>
               </Storyboard></BeginStoryboard></MultiTrigger.ExitActions>
             </MultiTrigger>
@@ -126,6 +154,7 @@
   <!-- Native WPF adaptation of Petr Knoll's MIT-licensed Push Button (CodePen qEBWjRV). -->
   <Style x:Key="SkeuomorphicButtonBase" TargetType="Button">
     <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource KeyboardRing}"/>
     <Setter Property="app:MotionPreferences.EnabledForControl" Value="{Binding Enabled, Source={x:Static app:MotionPreferences.Current}}"/>
     <Setter Property="Tag" Value="Primary"/>
     <Setter Property="FontFamily" Value="Segoe UI Variable, Segoe UI"/>
@@ -137,7 +166,7 @@
         <ControlTemplate TargetType="Button">
           <Grid SnapsToDevicePixels="True">
             <Border x:Name="OuterShadow" Background="{TemplateBinding Background}" CornerRadius="8" Opacity="0.68" IsHitTestVisible="False">
-              <Border.Effect><DropShadowEffect Color="#000000" BlurRadius="5" ShadowDepth="2" Direction="270" Opacity="0.38"/></Border.Effect>
+              <Border.Effect><DropShadowEffect Color="#000000" BlurRadius="4" ShadowDepth="1" Direction="270" Opacity="0.16"/></Border.Effect>
             </Border>
             <Border x:Name="OuterRim" Background="{TemplateBinding BorderBrush}" CornerRadius="8">
               <Border x:Name="InnerSurface" Margin="1" Background="{TemplateBinding Background}" CornerRadius="7"
@@ -152,9 +181,9 @@
                       </LinearGradientBrush>
                     </Border.Background>
                   </Border>
-                  <Border x:Name="InsetShade" CornerRadius="7" BorderBrush="#B0000000"
+                  <Border x:Name="InsetShade" CornerRadius="7" BorderBrush="#60000000"
                           BorderThickness="1,1.5,0,0" Opacity="0.12" IsHitTestVisible="False"/>
-                  <Border x:Name="EdgeHighlight" CornerRadius="7" BorderBrush="#B0FFFFFF"
+                  <Border x:Name="EdgeHighlight" CornerRadius="7" BorderBrush="#45FFFFFF"
                           BorderThickness="1,1,0,0" Opacity="0.42" IsHitTestVisible="False"/>
                   <Border x:Name="ContentOffset" RenderTransformOrigin="0.5,0.5">
                     <Border.RenderTransform><TranslateTransform Y="0"/></Border.RenderTransform>
@@ -296,24 +325,11 @@
       </Setter.Value>
     </Setter>
   </Style>
-  <Style TargetType="ToolTip">
-    <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
-    <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
-    <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
-    <Setter Property="BorderThickness" Value="1"/>
-    <Setter Property="Padding" Value="8,5"/>
-    <Setter Property="Opacity" Value="0"/>
-    <Style.Triggers>
-      <EventTrigger RoutedEvent="ToolTip.Opened">
-        <BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.13"/></Storyboard></BeginStoryboard>
-      </EventTrigger>
-    </Style.Triggers>
-  </Style>
   <Style x:Key="ExitEchoThumb" TargetType="Thumb">
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="Thumb">
-          <Border x:Name="ThumbBody" Background="{DynamicResource MutedBrush}" CornerRadius="4" Opacity="0.34" Margin="1"/>
+          <Border x:Name="ThumbBody" Background="{DynamicResource MutedBrush}" CornerRadius="4" Opacity="0.34" Margin="2,1"/>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
               <Trigger.EnterActions><BeginStoryboard><Storyboard>
@@ -329,7 +345,7 @@
     </Setter>
   </Style>
   <Style TargetType="ScrollBar">
-    <Setter Property="Width" Value="8"/>
+    <Setter Property="Width" Value="10"/>
     <Setter Property="Background" Value="Transparent"/>
     <Setter Property="Template">
       <Setter.Value>

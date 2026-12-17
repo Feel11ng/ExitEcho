@@ -20,7 +20,7 @@
         <Grid.ColumnDefinitions><ColumnDefinition Width="36"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
         <Border Width="36" Height="36" CornerRadius="18"
                 Background="{DynamicResource SecondaryBrush}">
-          <Path Data="{StaticResource IconHistoryEnded}" Width="19" Height="19"
+          <Path x:Name="ResultIcon" Data="{StaticResource IconHistoryEnded}" Width="19" Height="19"
                 Stretch="Uniform" Stroke="{DynamicResource SuccessBrush}"
                 StrokeThickness="2" HorizontalAlignment="Center" VerticalAlignment="Center"/>
         </Border>

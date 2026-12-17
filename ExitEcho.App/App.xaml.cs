@@ -16,19 +16,29 @@ using MessageBox = System.Windows.MessageBox;
 
 namespace ExitEcho.App;
 
-public partial class App : System.Windows.Application
+public partial class App : System.Windows.Application, ITrayView
 {
-    private const string InstanceMutexName = @"Local\ExitEcho.Gui";
-    private const string ActivateEventName = @"Local\ExitEcho.Gui.Activate";
+    private readonly TrayHost _host;
+    private readonly bool _standalone;
+    // Embedded windows can use the same pause/resume path without owning the system tray.
+    public App() : this(new TrayHost())
+    {
+        _standalone = true;
+        _host.Attach(this);
+    }
+    internal App(TrayHost host) { _host = host; _settings = host.Settings; }
+
     private readonly HashSet<string> _ignored = new(StringComparer.OrdinalIgnoreCase);
     private readonly ObservableCollection<IgnoredRule> _ignoredItems = [];
     private string? _ignoredLoadError;
     private readonly List<NotificationWindow> _notifications = [];
     private readonly List<LeftoverEvent> _pendingNotifications = [];
     private string? _notificationScreenName;
-    private readonly HistoryStore _history = new();
+    private HistoryStore? _loadedHistory;
+    private HistoryStore _history => _loadedHistory ??= new();
+    private bool _visualsReady;
     private readonly ConditionalWeakTable<LeftoverEvent, StrongBox<Guid>> _historyIds = new();
-    private readonly AppSettings _settings = SettingsStore.Load();
+    private readonly AppSettings _settings;
     private MainWindow? _main;
     private HistoryWindow? _historyWindow;
     private SettingsWindow? _settingsWindow;
@@ -40,16 +50,12 @@ public partial class App : System.Windows.Application
     private Forms.ToolStripMenuItem? _openMenuItem;
     private Forms.ToolStripMenuItem? _settingsMenuItem;
     private Forms.ToolStripMenuItem? _exitMenuItem;
-    private CancellationTokenSource? _monitorCancellation;
-    private PassiveMonitor? _activeMonitor;
-    private Mutex? _instanceMutex;
-    private EventWaitHandle? _activateEvent;
-    private CancellationTokenSource? _activateCancellation;
-    private Task? _activateTask;
-    private bool _ownsInstanceMutex;
-    private bool _paused;
+    private CancellationTokenSource? _monitorCancellation => _host.Cancellation;
+    private PassiveMonitor? _activeMonitor => _host.Monitor;
+    private bool _ownsInstanceMutex => !_standalone;
+    private bool _paused => _host.IsPaused;
     private bool _exiting;
-    private int _monitorGeneration;
+    private int _monitorGeneration => _host.Generation;
     private int _eventCount;
     private bool _lightTheme = true;
     private long _lastTrayDoubleClickAt = -1;
@@ -76,20 +82,9 @@ public partial class App : System.Windows.Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
-        _instanceMutex = new Mutex(true, InstanceMutexName, out var isFirstInstance);
-        _ownsInstanceMutex = isFirstInstance;
-        _activateEvent = new EventWaitHandle(false, EventResetMode.AutoReset, ActivateEventName);
-        if (!isFirstInstance)
-        {
-            _activateEvent.Set();
-            Shutdown();
-            return;
-        }
-
-        Loc.SetLanguage(_settings.Language);
-        Loc.LanguageChanged += UpdateMenuLocalization;
-        ApplyTheme();
-        SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
+        if (_standalone) return;
+        _playing = _host.Playing;
+        if (!_host.Native) Loc.LoadTrayLanguage(_settings.Language);
 
         try
         {
@@ -107,9 +102,33 @@ public partial class App : System.Windows.Application
                 MessageBoxButton.OK, MessageBoxImage.Warning);
         }
 
-        _main = new MainWindow(this);
-        MainWindow = _main;
+        if (_host.NeedsFallback)
+        {
+            Loc.LanguageChanged += UpdateMenuLocalization;
+            InitializeTray();
+            CreateMenu();
+        }
+        _host.Attach(this);
+        if (_host.Native) ListenNative();
+        else ScheduleTrayIdle();
+    }
 
+    void ITrayView.Post(Action action) => Dispatcher.InvokeAsync(action);
+    void ITrayView.ShowDashboard(bool settings)
+    {
+        if (settings) OpenSettings();
+        else OpenMain();
+    }
+    void ITrayView.Found(LeftoverEvent item) => Review(item);
+    void ITrayView.PlayingChanged(bool value) => SetPlaying(value);
+    void ITrayView.Quit() => ExitApplication();
+    void ITrayView.Failed(string message) =>
+        MessageBox.Show(Loc.Format("MonitoringStopped", message), Loc.Get("Brand"),
+            MessageBoxButton.OK, MessageBoxImage.Error);
+
+    private void CreateMenu()
+    {
+        if (_tray == null || _tray.ContextMenuStrip != null) return;
         var menu = new Forms.ContextMenuStrip();
         _openMenuItem = new Forms.ToolStripMenuItem(Loc.Get("TrayOpen"), null,
             (_, _) => Dispatcher.Invoke(OpenMain));
@@ -124,6 +143,11 @@ public partial class App : System.Windows.Application
             (_, _) => Dispatcher.Invoke(ExitApplication));
         menu.Items.Add(_exitMenuItem);
 
+        _tray.ContextMenuStrip = menu;
+    }
+
+    private void InitializeTray()
+    {
         using (var iconResource = System.Windows.Application.GetResourceStream(
                    new Uri("pack://application:,,,/Assets/ExitEcho.ico")).Stream)
         {
@@ -138,7 +162,6 @@ public partial class App : System.Windows.Application
         {
             Icon = _trayIcon,
             Text = Loc.Get("Brand"),
-            ContextMenuStrip = menu,
             Visible = true
         };
         _trayClickTimer = new System.Windows.Threading.DispatcherTimer
@@ -152,21 +175,6 @@ public partial class App : System.Windows.Application
         };
         _tray.MouseClick += OnTrayMouseClick;
         _tray.MouseDoubleClick += OnTrayMouseDoubleClick;
-
-        _activateCancellation = new CancellationTokenSource();
-        _activateTask = Task.Run(() => WaitForActivation(_activateCancellation.Token));
-        StartMonitoring();
-    }
-
-    private void WaitForActivation(CancellationToken cancellationToken)
-    {
-        while (!cancellationToken.IsCancellationRequested)
-        {
-            if (_activateEvent?.WaitOne(250) != true)
-                continue;
-            if (!Dispatcher.HasShutdownStarted)
-                _ = Dispatcher.BeginInvoke(new Action(OpenMain));
-        }
     }
 
     private void OnTrayMouseClick(object? sender, Forms.MouseEventArgs e)
@@ -191,8 +199,152 @@ public partial class App : System.Windows.Application
         OpenMain();
     }
 
+    private void EnsureVisuals()
+    {
+        ++_idleGeneration;
+        if (_visualsReady || !_ownsInstanceMutex) return;
+        // Avoid allocating an emulated D3D surface on the basic Windows renderer.
+        if (MotionPreferences.SoftwareAdapter)
+            RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly;
+        Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("pack://application:,,,/Resources/Design.xaml") });
+        Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("pack://application:,,,/Resources/Icons.xaml") });
+        Loc.SetLanguage(_settings.Language);
+        MotionPreferences.Current.SetMode(_settings.Motion);
+        ApplyTheme();
+        SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
+        _visualsReady = true;
+    }
+
+    private (Rect Bounds, WindowState State)? _lastPlacement;
+
+    // Tray-only startup needs the monitor, but no visual tree.
+    private void EnsureWorkspace()
+    {
+        if (!_ownsInstanceMutex || _exiting || _main != null) return;
+        EnsureVisuals();
+        _main = new MainWindow(this);
+        if (_lastPlacement is { } saved && !saved.Bounds.IsEmpty)
+        {
+            _main.WindowStartupLocation = WindowStartupLocation.Manual;
+            _main.Left = saved.Bounds.Left;
+            _main.Top = saved.Bounds.Top;
+            _main.Width = saved.Bounds.Width;
+            _main.Height = saved.Bounds.Height;
+            _main.WindowState = saved.State;
+        }
+        _main.Closing += (_, _) =>
+        {
+            // RestoreBounds becomes empty once the native window has been destroyed.
+            if (_main is not { } window || _exiting) return;
+            _lastPlacement = (window.RestoreBounds, window.WindowState == WindowState.Maximized
+                ? WindowState.Maximized : WindowState.Normal);
+        };
+        _main.Closed += WorkspaceClosed;
+        if (_host.Native && !_startupPagesReleased) _main.ContentRendered += OnDashboardPainted;
+        MainWindow = _main;
+        _main.StateChanged += (_, _) => StartSampling();
+    }
+
+    private void WorkspaceClosed(object? sender, EventArgs e)
+    {
+        if (!ReferenceEquals(sender, _main) || _exiting) return;
+        _main = null;
+        MainWindow = null;
+        ScheduleReclaim();
+    }
+
+    private bool _startupPagesReleased;
+
+    private async void OnDashboardPainted(object? sender, EventArgs e)
+    {
+        if (sender is not MainWindow dashboard) return;
+        dashboard.ContentRendered -= OnDashboardPainted;
+        // DirectComposition runs independently after upload. Reclaim startup
+        // pages once, never during WPF frame callbacks or a scene transition.
+        await Task.Delay(2400);
+        while (_main == dashboard && !_exiting)
+        {
+            long remaining = 1200 - (Environment.TickCount64 - dashboard.LastInteraction);
+            if (remaining <= 0) break;
+            await Task.Delay((int)remaining);
+        }
+        await Dispatcher.InvokeAsync(() =>
+        {
+            if (_startupPagesReleased || _main != dashboard || _exiting || _playing ||
+                !dashboard.IsVisible || dashboard.WindowState == WindowState.Minimized ||
+                dashboard.Signal.BusyRendering || _automatic != null || _sampling ||
+                _notifications.Count != 0 || Windows.Count != 1 ||
+                System.Windows.Input.Mouse.Captured != null ||
+                Environment.TickCount64 - dashboard.LastInteraction < 1200)
+                return;
+            _startupPagesReleased = true;
+            GC.Collect(2, GCCollectionMode.Aggressive, blocking: true, compacting: true);
+            _ = K32EmptyWorkingSet(-1);
+        }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+    }
+
+    private int _idleGeneration;
+    private bool _startupTrimPending = true;
+
+    private void ScheduleTrayIdle()
+    {
+        if (_ownsInstanceMutex && !_exiting && _main == null && (_host.Native || _visualsReady || _startupTrimPending))
+            ScheduleReclaim();
+    }
+
+    private bool TrayIdle(int generation) =>
+        generation == _idleGeneration && !_exiting && _main == null &&
+        Windows.Count == 0 && _automatic == null && _notifications.Count == 0;
+
+    // Only trim on the transition to idle, never on a recurring timer.
+    // The monitor stays live. Windows may page code back in on subsequent use.
+    [DllImport("kernel32.dll")]
+    private static extern bool K32EmptyWorkingSet(nint process);
+
+    private async void ScheduleReclaim()
+    {
+        int generation = ++_idleGeneration;
+        bool hadVisuals = _visualsReady;
+        await Task.Delay(1800);
+        if (!TrayIdle(generation)) return;
+        if (_host.Native && !_sampling && _pendingNotifications.Count == 0)
+        {
+            RequestNativeIdle();
+            return;
+        }
+        if (hadVisuals)
+        {
+            AppIconCache.Clear();
+            SignalArt.ReleaseTextures();
+            GC.Collect(2, GCCollectionMode.Aggressive, blocking: true, compacting: true);
+
+            // Keep fast reopenings warm. Startup has no visual resources to retain.
+            await Task.Delay(8200);
+            if (!TrayIdle(generation) || !_visualsReady || _playing || _sampling) return;
+            SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
+            _visualsReady = false;
+            Resources = new ResourceDictionary();
+        }
+        else if (!_startupTrimPending || _playing || _sampling) return;
+
+        // If a window opened first, its close path takes over.
+        _startupTrimPending = false;
+        GC.Collect(2, GCCollectionMode.Aggressive, blocking: true, compacting: true);
+        // GetCurrentProcess pseudo-handle, valid only for this process.
+        _ = K32EmptyWorkingSet(-1);
+
+        // Startup only: the first monitor scans and runtime warm-up touch more
+        // code pages. Give those back once, only if still idle after warm-up.
+        if (hadVisuals) return;
+        await Task.Delay(13000);
+        if (TrayIdle(generation) && !_visualsReady && !_playing && !_sampling &&
+            _pendingNotifications.Count == 0)
+            _ = K32EmptyWorkingSet(-1);
+    }
+
     internal void OpenMain()
     {
+        EnsureWorkspace();
         if (_main is null)
             return;
         if (!_main.IsVisible)
@@ -206,14 +358,26 @@ public partial class App : System.Windows.Application
             _main.Activate();
         SetForegroundWindow(handle);
         _main.Focus();
+        if (_settings.CheckUpdates) CheckReleases();
     }
 
-    internal void OpenSettings()
+    internal void OpenSettings() => PresentSettings(false);
+
+    private void PresentSettings(bool gaming)
     {
+        EnsureWorkspace();
         if (_settingsWindow is null)
         {
             _settingsWindow = new SettingsWindow(this);
             _settingsWindow.Closed += (_, _) => _settingsWindow = null;
+        }
+        if (_main != null)
+        {
+            _settingsWindow.GeneralPage.Visibility = gaming ? Visibility.Collapsed : Visibility.Visible;
+            _settingsWindow.GamingPage.Visibility = gaming ? Visibility.Visible : Visibility.Collapsed;
+            _main.ShowPage(_settingsWindow, gaming ? _main.GameShortcut : _main.SettingsNav);
+            OpenMain();
+            return;
         }
         _settingsWindow.Show();
         _settingsWindow.Activate();
@@ -257,6 +421,7 @@ public partial class App : System.Windows.Application
 
     internal void SetNotifications(bool enabled)
     {
+        if (!enabled) CancelAutomatic();
         _settings.ShowNotifications = enabled;
         if (!enabled)
             _pendingNotifications.Clear();
@@ -271,9 +436,16 @@ public partial class App : System.Windows.Application
         SaveSettings();
     }
 
+    internal void SetMotion(string mode)
+    {
+        MotionPreferences.Current.SetMode(mode);
+        _settings.Motion = MotionPreferences.Current.Mode;
+        SaveSettings();
+    }
+
     private void SaveSettings()
     {
-        try { SettingsStore.Save(_settings); }
+        try { SettingsStore.Save(_settings); if (_host.Native) NativeChannel.Send("U"); }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
             MessageBox.Show(Loc.Format("SettingsSaveFailed", exception.Message), Loc.Get("Brand"),
@@ -281,13 +453,7 @@ public partial class App : System.Windows.Application
         }
     }
 
-    internal void ToggleMonitoring()
-    {
-        if (_paused)
-            StartMonitoring();
-        else
-            PauseMonitoring();
-    }
+    internal void ToggleMonitoring() => _host.ToggleMonitoring();
 
     internal void RemoveIgnored(IgnoredRule? rule)
     {
@@ -305,6 +471,7 @@ public partial class App : System.Windows.Application
 
     internal void Ignore(string name, LeftoverEvent? source = null)
     {
+        CancelAutomatic();
         if (_ignored.Add(name))
         {
             var rule = new IgnoredRule(name);
@@ -332,6 +499,7 @@ public partial class App : System.Windows.Application
 
     internal void IgnoreProcess(LeftoverEvent leftover, LeftoverProcess process)
     {
+        CancelAutomatic();
         var rule = new IgnoredRule(leftover.AppName, leftover.ExecutablePath, process.Name);
         if (!_ignoredItems.Any(item => item.IsProcess &&
             string.Equals(item.AppName, rule.AppName, StringComparison.OrdinalIgnoreCase) &&
@@ -369,11 +537,13 @@ public partial class App : System.Windows.Application
 
     internal void OpenDetails(LeftoverEvent leftover, Window? origin = null)
     {
+        EnsureVisuals();
         var details = new DetailsWindow(leftover, origin);
+        details.Closed += (_, _) => ScheduleTrayIdle();
         details.LeftoversEnded += ended =>
         {
-            if (ended > 0 && _historyIds.TryGetValue(leftover, out var id))
-                _history.MarkEnded(id.Value);
+            if (ended.Count > 0 && _historyIds.TryGetValue(leftover, out var id))
+                _history.MarkEnded(id.Value, ended);
         };
         details.Show();
     }
@@ -386,10 +556,17 @@ public partial class App : System.Windows.Application
 
     internal void OpenHistory()
     {
+        EnsureWorkspace();
         if (_historyWindow is null)
         {
             _historyWindow = new HistoryWindow(_history.Entries);
             _historyWindow.Closed += (_, _) => _historyWindow = null;
+        }
+        if (_main != null)
+        {
+            _main.ShowPage(_historyWindow, _main.HistoryNav);
+            OpenMain();
+            return;
         }
         _historyWindow.Show();
         _historyWindow.Activate();
@@ -401,59 +578,23 @@ public partial class App : System.Windows.Application
         ShowPendingNotifications();
         PositionNotifications();
         if (_notifications.Count == 0 && _pendingNotifications.Count == 0)
+        {
             _notificationScreenName = null;
+            if (_main == null && !_exiting && _ownsInstanceMutex) ScheduleReclaim();
+        }
     }
 
-    private void StartMonitoring()
+    void ITrayView.MonitoringChanged()
     {
-        _monitorCancellation?.Dispose();
-        var cancellation = new CancellationTokenSource();
-        _monitorCancellation = cancellation;
-        _paused = false;
-        var generation = ++_monitorGeneration;
-        UpdateMonitoringState();
-
-        var monitor = new PassiveMonitor
+        if (_paused)
         {
-            WriteToConsole = false,
-            NotificationDelaySeconds = _settings.NotificationDelaySeconds
-        };
-        _activeMonitor = monitor;
-        monitor.LeftoversFound += leftover => Dispatcher.BeginInvoke(new Action(() =>
-        {
-            if (!_exiting && !_paused && generation == _monitorGeneration)
-                ShowLeftover(leftover);
-        }));
-
-        _ = Task.Run(async () =>
-        {
-            try
-            {
-                await monitor.WatchAsync(cancellation.Token);
-            }
-            catch (OperationCanceledException)
-            {
-            }
-            catch (Exception exception)
-            {
-                _ = Dispatcher.BeginInvoke(new Action(() =>
-                {
-                    if (_exiting || generation != _monitorGeneration)
-                        return;
-                    PauseMonitoring();
-                    MessageBox.Show(Loc.Format("MonitoringStopped", exception.Message), Loc.Get("Brand"),
-                        MessageBoxButton.OK, MessageBoxImage.Error);
-                }));
-            }
-        });
-    }
-
-    private void PauseMonitoring()
-    {
-        _paused = true;
-        ++_monitorGeneration;
-        _monitorCancellation?.Cancel();
-        _activeMonitor = null;
+            StopSampling();
+            _playing = false;
+            _pendingNotifications.Clear();
+            ScheduleTrayIdle();
+        }
+        else StartSampling();
+        _analytics?.UpdateCharts();
         UpdateMonitoringState();
     }
 
@@ -472,9 +613,18 @@ public partial class App : System.Windows.Application
         if (_exitMenuItem is not null) _exitMenuItem.Text = Loc.Get("TrayExit");
     }
 
-    private void ShowLeftover(LeftoverEvent leftover)
+    private void ShowLeftover(LeftoverEvent leftover) => Present(leftover, RecordDetection(leftover));
+
+    private Guid RecordDetection(LeftoverEvent leftover)
     {
-        var historyId = _history.Record(leftover);
+        var id = _history.Record(leftover);
+        if (!_ignored.Contains(leftover.AppName) && IgnoreStore.Filter(leftover, _ignoredItems) is { } visible)
+            Track(id, visible);
+        return id;
+    }
+
+    private void Present(LeftoverEvent leftover, Guid historyId)
+    {
         var filtered = IgnoreStore.Filter(leftover, _ignoredItems);
         if (filtered is null)
         {
@@ -492,6 +642,7 @@ public partial class App : System.Windows.Application
             return;
         }
 
+        if (_playing && !leftover.Game) return;
         var key = NotificationKey(leftover);
         var existing = _notifications.FirstOrDefault(window => !window.IsClosing &&
             string.Equals(window.IdentityKey, key, StringComparison.OrdinalIgnoreCase));
@@ -518,12 +669,14 @@ public partial class App : System.Windows.Application
 
     private void ShowPendingNotifications()
     {
+        if (_playing || _exiting || _pendingNotifications.Count == 0) return;
         if (_notificationScreenName is null)
             _notificationScreenName = Forms.Screen.FromPoint(Forms.Control.MousePosition).DeviceName;
         while (_pendingNotifications.Count > 0 && _notifications.Count < NotificationCapacity())
         {
             var next = _pendingNotifications[0];
             _pendingNotifications.RemoveAt(0);
+            if (next.Reopened.IsCancellationRequested) continue;
             if (!_settings.ShowNotifications || _ignored.Contains(next.AppName))
             {
                 if (_ignored.Contains(next.AppName))
@@ -538,6 +691,7 @@ public partial class App : System.Windows.Application
             }
             if (!ReferenceEquals(filtered, next))
                 TransferHistoryId(next, filtered);
+            EnsureVisuals();
             var window = new NotificationWindow(this, filtered);
             _notifications.Add(window);
             window.SourceInitialized += (_, _) => PositionNotifications();
@@ -573,7 +727,7 @@ public partial class App : System.Windows.Application
                 Math.Max(topLeft.X, bottomRight.X - window.Width));
             var top = Math.Clamp(bottomRight.Y - (index + 1) * (window.Height + 8), topLeft.Y,
                 Math.Max(topLeft.Y, bottomRight.Y - window.Height));
-            if (!SystemParameters.ClientAreaAnimation || !window.IsLoaded)
+            if (!MotionPreferences.Current.Enabled || !window.IsLoaded)
             {
                 window.Left = left;
                 window.Top = top;
@@ -608,30 +762,25 @@ public partial class App : System.Windows.Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        StopSampling();
         Loc.LanguageChanged -= UpdateMenuLocalization;
-        SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
-        _activateCancellation?.Cancel();
+        if (_visualsReady) SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
         _trayClickTimer?.Stop();
-        _activateTask?.Wait(1000);
-        _activateEvent?.Dispose();
-        _activateCancellation?.Dispose();
-        if (_ownsInstanceMutex)
-            _instanceMutex?.ReleaseMutex();
-        _instanceMutex?.Dispose();
         _monitorCancellation?.Cancel();
-        _monitorCancellation?.Dispose();
         if (_tray is not null)
         {
             _tray.Visible = false;
+            _tray.ContextMenuStrip?.Dispose();
             _tray.Dispose();
         }
         _trayIcon?.Dispose();
         _trayIconStream?.Dispose();
+        if (_standalone) _host.Dispose();
         base.OnExit(e);
     }
 
     private void OnUserPreferenceChanged(object sender, UserPreferenceChangedEventArgs e) =>
-        Dispatcher.BeginInvoke(new Action(ApplyTheme));
+        Dispatcher.BeginInvoke(new Action(() => { if (_visualsReady) ApplyTheme(); }));
 
     private void ApplyTheme()
     {

@@ -3,31 +3,12 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:app="clr-namespace:ExitEcho.App"
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
-        Title="{DynamicResource L_Brand}" Icon="/Assets/ExitEcho.ico" Width="500" Height="470" MinWidth="500" MinHeight="470" FlowDirection="{DynamicResource LocalFlowDirection}"
+        Title="{DynamicResource L_Brand}" Icon="/Assets/ExitEcho.ico" Width="980" Height="680" MinWidth="750" MinHeight="560" FlowDirection="{DynamicResource LocalFlowDirection}"
         WindowStartupLocation="CenterScreen" ResizeMode="CanResize" Style="{StaticResource UtilityWindowStyle}"
         Closing="OnClosing">
   <Window.Resources>
-    <Style x:Key="EchoOutline" TargetType="ContentControl">
-      <Setter Property="Width" Value="143"/><Setter Property="Height" Value="91"/>
-      <Setter Property="BorderThickness" Value="1.5"/>
-      <Setter Property="Template">
-        <Setter.Value><ControlTemplate TargetType="ContentControl">
-          <Border CornerRadius="11" BorderBrush="{TemplateBinding Foreground}" BorderThickness="{TemplateBinding BorderThickness}"
-                  Background="{TemplateBinding Background}">
-            <Grid>
-              <Border BorderBrush="{TemplateBinding Foreground}" BorderThickness="0,1,0,0"
-                      VerticalAlignment="Top" Margin="0,23,0,0" Opacity="0.48"/>
-              <StackPanel Orientation="Horizontal" VerticalAlignment="Top" Margin="12,9,0,0" Opacity="0.58">
-                <Ellipse Width="5" Height="5" Fill="{TemplateBinding Foreground}" Margin="0,0,5,0"/>
-                <Ellipse Width="5" Height="5" Fill="{TemplateBinding Foreground}" Margin="0,0,5,0"/>
-                <Ellipse Width="5" Height="5" Fill="{TemplateBinding Foreground}"/>
-              </StackPanel>
-            </Grid>
-          </Border>
-        </ControlTemplate></Setter.Value>
-      </Setter>
-    </Style>
     <Style x:Key="ConceptButton" TargetType="Button">
+      <Setter Property="FocusVisualStyle" Value="{StaticResource KeyboardRing}"/>
       <Setter Property="app:MotionPreferences.EnabledForControl" Value="{Binding Enabled, Source={x:Static app:MotionPreferences.Current}}"/>
       <Setter Property="Cursor" Value="Hand"/><Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
       <Setter Property="Background" Value="{DynamicResource SecondaryBrush}"/><Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
@@ -35,7 +16,7 @@
       <Setter Property="FontSize" Value="12"/><Setter Property="FontWeight" Value="SemiBold"/>
       <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
         <Border x:Name="Shell" BorderBrush="{TemplateBinding BorderBrush}"
-                Background="{TemplateBinding Background}" BorderThickness="0.8" CornerRadius="8" RenderTransformOrigin="0.5,0.5">
+                Background="{TemplateBinding Background}" BorderThickness="1" CornerRadius="13" RenderTransformOrigin="0.5,0.5">
           <Border.RenderTransform><ScaleTransform/></Border.RenderTransform>
           <Grid>
             <Border x:Name="HoverLayer" Background="{DynamicResource HoverBrush}" CornerRadius="8" Opacity="0"/>
@@ -70,6 +51,7 @@
       </ControlTemplate></Setter.Value></Setter>
     </Style>
     <Style x:Key="ConceptSectionButton" TargetType="Button">
+      <Setter Property="FocusVisualStyle" Value="{StaticResource KeyboardRing}"/>
       <Setter Property="app:MotionPreferences.EnabledForControl" Value="{Binding Enabled, Source={x:Static app:MotionPreferences.Current}}"/>
       <Setter Property="Cursor" Value="Hand"/><Setter Property="Background" Value="Transparent"/>
       <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
@@ -104,13 +86,14 @@
       </ControlTemplate></Setter.Value></Setter>
     </Style>
     <Style x:Key="RecentActivityButtonStyle" TargetType="Button">
+      <Setter Property="FocusVisualStyle" Value="{StaticResource KeyboardRing}"/>
       <Setter Property="app:MotionPreferences.EnabledForControl" Value="{Binding Enabled, Source={x:Static app:MotionPreferences.Current}}"/>
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
       <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
       <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
         <Border x:Name="Shell" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                BorderThickness="0.8" CornerRadius="8" RenderTransformOrigin="0.5,0.5">
+                BorderThickness="1" CornerRadius="13" RenderTransformOrigin="0.5,0.5">
           <Border.RenderTransform><ScaleTransform/></Border.RenderTransform>
           <Grid>
             <Border x:Name="HoverLayer" Background="{DynamicResource HoverBrush}" CornerRadius="8" Opacity="0"/>
@@ -152,30 +135,123 @@
         </ControlTemplate.Triggers>
       </ControlTemplate></Setter.Value></Setter>
     </Style>
+    <Style x:Key="Navigation" TargetType="Button">
+      <EventSetter Event="MouseEnter" Handler="OnNavHover"/>
+      <EventSetter Event="MouseLeave" Handler="OnNavHover"/>
+      <Setter Property="Cursor" Value="Hand"/><Setter Property="Margin" Value="12,3"/>
+      <Setter Property="FocusVisualStyle" Value="{StaticResource KeyboardRing}"/>
+      <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+        <Border x:Name="NavSurface" Background="Transparent" CornerRadius="10" Height="44" Padding="13,0">
+          <ContentPresenter VerticalAlignment="Center"/>
+        </Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="NavSurface" Property="Background" Value="{DynamicResource HoverBrush}"/></Trigger>
+          <Trigger Property="Tag" Value="active">
+            <Setter TargetName="NavSurface" Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+          </Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="NavLabel" TargetType="TextBlock">
+      <Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+      <Setter Property="VerticalAlignment" Value="Center"/><Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="FontSize" Value="13.5"/><Setter Property="Margin" Value="11,0,0,0"/>
+      <Setter Property="MaxWidth" Value="127"/><Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+      <Style.Triggers><DataTrigger Binding="{Binding Tag, ElementName=Rail}" Value="compact"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
+    </Style>
   </Window.Resources>
-  <Grid Background="{DynamicResource MainBackgroundBrush}" ClipToBounds="True">
-    <Grid Height="64" Margin="27,0,27,0" VerticalAlignment="Top">
-      <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
-        <Image Source="/Assets/logo-24.png" Width="24" Height="24" Margin="0,0,10,0"
-               RenderOptions.BitmapScalingMode="Fant" SnapsToDevicePixels="True"/>
-        <TextBlock Text="{DynamicResource L_Brand}" Foreground="{DynamicResource TextBrush}" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center"/>
-      </StackPanel>
-      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-        <Button Style="{StaticResource ConceptSectionButton}" Width="28" Height="28" Margin="0,0,13,0"
-                Click="OnOpenSettings" ToolTip="{DynamicResource L_TraySettings}"
-                shell:WindowChrome.IsHitTestVisibleInChrome="True"
-                AutomationProperties.Name="{DynamicResource L_TraySettings}">
-          <Path Data="{StaticResource IconSettings}" Stroke="{DynamicResource MutedBrush}" Width="17" Height="17" Stretch="Uniform"
-                HorizontalAlignment="Center" VerticalAlignment="Center"/>
-        </Button>
-        <Grid Width="7" Height="7" Margin="0,0,8,0" VerticalAlignment="Center">
-          <Ellipse x:Name="MonitoringDot" Fill="{DynamicResource SuccessBrush}"/>
-          <Ellipse x:Name="PausedDot" Fill="{DynamicResource MutedBrush}" Opacity="0"/>
+  <Grid Background="{DynamicResource MainBackgroundBrush}">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+    <Border x:Name="Rail" Width="202" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,1,0">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="22,22,0,34">
+          <Grid Width="31" Height="31">
+            <Path Data="M2,14 Q2,3 13,3 H22 M2,14 V23 M9,22 V15 Q9,10 15,10 H28 M16,28 V21 Q16,17 21,17 H28" StrokeThickness="3.7" Stroke="{DynamicResource AccentBrush}" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+            <Ellipse Fill="{DynamicResource SuccessBrush}" Width="6" Height="6" Margin="0,0,1,2" VerticalAlignment="Bottom" HorizontalAlignment="Right"/>
+          </Grid>
+          <TextBlock x:Name="Wordmark" Text="ExitEcho" VerticalAlignment="Center" FontSize="21" FontWeight="Bold" Margin="10,0,0,0"/>
+        </StackPanel>
+        <StackPanel DockPanel.Dock="Bottom">
+    <Button x:Name="PauseButton" Margin="12,0,12,16" Padding="9,0" Height="46"
+            Style="{StaticResource SecondaryButtonStyle}" Click="OnPauseResume" AutomationProperties.Name="{DynamicResource L_PauseMonitoring}">
+      <Grid>
+        <StackPanel x:Name="PauseButtonContent" Orientation="Horizontal">
+          <Path x:Name="PauseIcon" Data="{StaticResource IconPause}" Stroke="{DynamicResource TextBrush}" Width="16" Height="16" Stretch="Uniform" RenderTransformOrigin="0.5,0.5" Margin="0,0,8,0">
+            <Path.RenderTransform><ScaleTransform/></Path.RenderTransform>
+          </Path>
+          <TextBlock x:Name="PauseButtonText" Text="{DynamicResource L_PauseMonitoring}" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+        </StackPanel>
+        <StackPanel x:Name="ResumeButtonContent" Orientation="Horizontal" Opacity="0" IsHitTestVisible="False">
+          <Path x:Name="PauseIncomingIcon" Data="{StaticResource IconResume}" Stroke="{DynamicResource TextBrush}" Width="16" Height="16" Stretch="Uniform" RenderTransformOrigin="0.5,0.5" Margin="0,0,8,0">
+            <Path.RenderTransform><ScaleTransform/></Path.RenderTransform>
+          </Path>
+          <TextBlock x:Name="ResumeButtonText" Text="{DynamicResource L_ResumeMonitoring}" Foreground="{DynamicResource TextBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+        </StackPanel>
+      </Grid>
+    </Button>
+        </StackPanel>
+        <Grid>
+          <Border Height="44" VerticalAlignment="Top" Margin="12,3,12,0" CornerRadius="10" Background="{DynamicResource SecondaryBrush}" IsHitTestVisible="False">
+            <Border.RenderTransform><TranslateTransform x:Name="NavOffset"/></Border.RenderTransform>
+            <Border Background="{DynamicResource AccentBrush}" Width="3" Height="21" CornerRadius="1.5" HorizontalAlignment="Left"/>
+          </Border>
+        <StackPanel x:Name="NavItems">
+          <Button x:Name="HomeNav" Click="OnOverview" Style="{StaticResource Navigation}" ToolTip="{DynamicResource L_Overview}" AutomationProperties.Name="{DynamicResource L_Overview}">
+            <StackPanel Orientation="Horizontal">
+              <Grid Width="23" Height="24">
+                <Path  Data="M2,2 H9 V9 H2 Z M14,2 H21 V9 H14 Z M2,14 H9 V21 H2 Z M14,14 H21 V21 H14 Z" Width="19" Height="19" Stretch="Uniform" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+
+              </Grid>
+              <TextBlock Style="{StaticResource NavLabel}" Text="{DynamicResource L_Overview}"/>
+            </StackPanel>
+          </Button>
+          <Button x:Name="HistoryNav" Click="OnOpenHistory" Style="{StaticResource Navigation}" ToolTip="{DynamicResource L_HistoryHeading}" AutomationProperties.Name="{DynamicResource L_HistoryHeading}">
+            <StackPanel Orientation="Horizontal">
+              <Grid Width="23" Height="24">
+                <Path  Data="M3,10 A9,9 0 1 1 5,18 M2,4 V10 H8 M12,6 V12 L16,15" Width="19" Height="19" Stretch="Uniform" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+
+              </Grid>
+              <TextBlock Style="{StaticResource NavLabel}" Text="{DynamicResource L_HistoryHeading}"/>
+            </StackPanel>
+          </Button>
+          <Button x:Name="AnalyticsNav" Click="OnAnalytics" Style="{StaticResource Navigation}" ToolTip="{DynamicResource L_Analytics}" AutomationProperties.Name="{DynamicResource L_Analytics}">
+            <StackPanel Orientation="Horizontal">
+              <Grid Width="23" Height="24">
+                <Path  Data="M2,20 H22 M5,16 V10 M12,16 V3 M19,16 V7" Width="19" Height="19" Stretch="Uniform" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+
+              </Grid>
+              <TextBlock Style="{StaticResource NavLabel}" Text="{DynamicResource L_Analytics}"/>
+            </StackPanel>
+          </Button>
+          <Button x:Name="GameShortcut" Click="OnGameSettings" Style="{StaticResource Navigation}" ToolTip="{DynamicResource L_GameMode}" AutomationProperties.Name="{DynamicResource L_GameMode}">
+            <StackPanel Orientation="Horizontal">
+              <Grid Width="23" Height="24">
+                <Path x:Name="GameGlyph" Data="M9,6 L17,6 Q22,4 23,11 L25,18 Q24,23 20,19 L17,16 H9 L6,19 Q1,23 1,18 L3,10 Q4,4 9,6 Z M6,11 H11 M8.5,8.5 V13.5 M16,12 H16.6 M19,10 H19.6" Width="19" Height="19" Stretch="Uniform" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                <Ellipse x:Name="GameReadyDot" Height="6" Width="6" HorizontalAlignment="Right" VerticalAlignment="Top" Fill="{DynamicResource SuccessBrush}" Visibility="Collapsed"/>
+              </Grid>
+              <TextBlock Style="{StaticResource NavLabel}" Text="{DynamicResource L_GameMode}"/>
+            </StackPanel>
+          </Button>
+          <Button x:Name="SettingsNav" Click="OnOpenSettings" Style="{StaticResource Navigation}" ToolTip="{DynamicResource L_SettingsHeading}" AutomationProperties.Name="{DynamicResource L_SettingsHeading}">
+            <StackPanel Orientation="Horizontal">
+              <Grid Width="23" Height="24">
+                <Path  Data="M2,6 H7 M13,6 H22 M2,17 H13 M19,17 H22 M7,6 A3,3 0 1 1 13,6 A3,3 0 1 1 7,6 M13,17 A3,3 0 1 1 19,17 A3,3 0 1 1 13,17" Width="19" Height="19" Stretch="Uniform" StrokeThickness="1.7" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+
+                <Ellipse x:Name="ReleaseDot" Width="8" Height="8" Fill="{DynamicResource AccentBrush}"
+                         HorizontalAlignment="Right" VerticalAlignment="Top" Visibility="Collapsed"/>
+              </Grid>
+              <TextBlock Style="{StaticResource NavLabel}" Text="{DynamicResource L_SettingsHeading}"/>
+            </StackPanel>
+          </Button>
+        </StackPanel>
         </Grid>
-        <Grid Margin="0,0,8,0" VerticalAlignment="Center">
-          <TextBlock x:Name="HeaderMonitoringText" Text="{DynamicResource L_Monitoring}" Foreground="{DynamicResource TextBrush}" FontSize="12" FontWeight="SemiBold"/>
-          <TextBlock x:Name="HeaderPausedText" Text="{DynamicResource L_Paused}" Foreground="{DynamicResource TextBrush}" FontSize="12" FontWeight="SemiBold" Opacity="0"/>
-        </Grid>
+      </DockPanel>
+    </Border>
+    <Grid Grid.Column="1">
+      <Grid.RowDefinitions><RowDefinition Height="43"/><RowDefinition/></Grid.RowDefinitions>
+      <StackPanel Orientation="Horizontal" Margin="0,0,14,0" HorizontalAlignment="Right">
         <Button Style="{StaticResource IconButtonStyle}" Width="34" Height="30" Click="OnMainMinimize"
                 shell:WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="{DynamicResource L_Minimize}"
                 AutomationProperties.Name="{DynamicResource L_Minimize}">
@@ -199,75 +275,99 @@
           <Path Data="{StaticResource IconClose}" Stroke="{DynamicResource TextBrush}" Width="16" Height="16" Stretch="Uniform"/>
         </Button>
       </StackPanel>
-    </Grid>
-
-    <Grid x:Name="MainContent" Width="500" Height="470" HorizontalAlignment="Center" VerticalAlignment="Top" ClipToBounds="True">
-    <StackPanel Margin="0,71,0,0" VerticalAlignment="Top" HorizontalAlignment="Center">
-      <Canvas x:Name="EchoContainer" Width="220" Height="108" RenderTransformOrigin="0.5,0.5">
-        <Canvas.RenderTransform><ScaleTransform ScaleX="0.72" ScaleY="0.72"/></Canvas.RenderTransform>
-        <ContentControl x:Name="EchoBack" Style="{StaticResource EchoOutline}" Canvas.Left="77" Canvas.Top="-3"
-                        Foreground="{DynamicResource EchoBackBrush}" Background="Transparent" Opacity="0.05">
-          <ContentControl.RenderTransform><TranslateTransform x:Name="EchoBackTranslate" X="-17" Y="10"/></ContentControl.RenderTransform>
-        </ContentControl>
-        <ContentControl x:Name="EchoMid" Style="{StaticResource EchoOutline}" Canvas.Left="52" Canvas.Top="12"
-                        Foreground="{DynamicResource EchoMiddleBrush}" Background="Transparent" Opacity="0.1">
-          <ContentControl.RenderTransform><TranslateTransform x:Name="EchoMidTranslate" X="-12" Y="6"/></ContentControl.RenderTransform>
-        </ContentControl>
-        <ContentControl x:Name="EchoFront" Style="{StaticResource EchoOutline}" Canvas.Left="28" Canvas.Top="30"
-                        Foreground="{DynamicResource EchoFrontBrush}" Background="{DynamicResource EchoFrontFillBrush}" BorderThickness="2">
-          <ContentControl.RenderTransform><TranslateTransform x:Name="EchoFrontTranslate"/></ContentControl.RenderTransform>
-        </ContentControl>
-      </Canvas>
-      <Grid HorizontalAlignment="Center" Margin="0,4,0,0">
-        <TextBlock x:Name="MonitoringText" Text="{DynamicResource L_MainMonitoring}" Foreground="{DynamicResource TextBrush}"
-                   FontSize="21" FontWeight="SemiBold" HorizontalAlignment="Center">
-          <TextBlock.RenderTransform><TranslateTransform/></TextBlock.RenderTransform>
-        </TextBlock>
-        <TextBlock x:Name="PausedText" Text="{DynamicResource L_MainPaused}" Foreground="{DynamicResource TextBrush}"
-                   FontSize="21" FontWeight="SemiBold" HorizontalAlignment="Center" Opacity="0">
-          <TextBlock.RenderTransform><TranslateTransform/></TextBlock.RenderTransform>
-        </TextBlock>
-      </Grid>
-      <Grid Width="350" HorizontalAlignment="Center" Margin="0,8,0,0">
-        <TextBlock x:Name="MonitoringSubtitle" Text="{DynamicResource L_MainWatchSubtitle}"
-                   Foreground="{DynamicResource MutedBrush}" FontSize="12.5" TextWrapping="Wrap" TextAlignment="Center">
-          <TextBlock.RenderTransform><TranslateTransform/></TextBlock.RenderTransform>
-        </TextBlock>
-        <TextBlock x:Name="PausedSubtitle" Text="{DynamicResource L_MainPauseSubtitle}"
-                   Foreground="{DynamicResource MutedBrush}" FontSize="12.5" TextWrapping="Wrap" TextAlignment="Center" Opacity="0">
-          <TextBlock.RenderTransform><TranslateTransform/></TextBlock.RenderTransform>
-        </TextBlock>
-      </Grid>
-    </StackPanel>
-
-    <StackPanel Orientation="Vertical" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,250,0,0">
-      <TextBlock x:Name="EventCountText" Text="0" Foreground="{DynamicResource TextBrush}" FontSize="30"
-                 FontWeight="SemiBold" TextAlignment="Center" HorizontalAlignment="Center">
-        <TextBlock.RenderTransform><TranslateTransform x:Name="EventCountTranslate"/></TextBlock.RenderTransform>
-      </TextBlock>
-      <TextBlock x:Name="SessionCountLabel" Text="{DynamicResource L_MainSessionCount}" Foreground="{DynamicResource MutedBrush}" FontSize="12"
-                 TextAlignment="Center"/>
-    </StackPanel>
-
-    <Grid x:Name="ActivityArea" Margin="27,307,27,18" VerticalAlignment="Stretch">
-      <Grid.RowDefinitions>
-        <RowDefinition Height="Auto"/>
-        <RowDefinition Height="Auto"/>
-        <RowDefinition Height="*" MinHeight="10"/>
-        <RowDefinition Height="Auto"/>
-      </Grid.RowDefinitions>
-    <Button Grid.Row="0" Height="60" Style="{StaticResource RecentActivityButtonStyle}"
+      <Grid Grid.Row="1" x:Name="Workspace" MaxWidth="1140">
+        <Grid.RenderTransform><TranslateTransform x:Name="PageOffset"/></Grid.RenderTransform>
+        <ContentControl x:Name="PageHost" VerticalContentAlignment="Stretch" HorizontalContentAlignment="Stretch"/>
+        <ScrollViewer x:Name="MainContent" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Margin="28,4,28,21">
+            <TextBlock Text="{DynamicResource L_Overview}" FontSize="28" FontWeight="Bold" Margin="0,0,0,18"/>
+            <Grid Height="197">
+              <Border CornerRadius="19" Background="#0C1830"/>
+              <Border x:Name="GameScene" CornerRadius="19" Background="#1B1236" Opacity="0"/>
+              <Border x:Name="PauseScene" CornerRadius="19" Background="#2A1C27" Opacity="0"/>
+              <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="275"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <app:SignalArt x:Name="Signal" Grid.Column="1" Margin="0,1,4,1" FlowDirection="LeftToRight" IsHitTestVisible="False"/>
+              </Grid>
+      <StackPanel Margin="25,0,0,0" VerticalAlignment="Center" HorizontalAlignment="Left">
+        <Border Background="#23000000" BorderBrush="#50FFFFFF" BorderThickness="1" CornerRadius="13" HorizontalAlignment="Left" Padding="11,4">
+          <StackPanel Orientation="Horizontal">
+        <Grid Width="7" Height="7" Margin="0,0,8,0" VerticalAlignment="Center">
+          <Ellipse x:Name="MonitoringDot" Fill="{DynamicResource SceneInk}"/>
+          <Ellipse x:Name="PausedDot" Fill="{DynamicResource SceneInk}" Opacity="0"/>
+        </Grid>
+        <Grid VerticalAlignment="Center">
+          <TextBlock x:Name="HeaderMonitoringText" Text="{DynamicResource L_Monitoring}" Foreground="{DynamicResource SceneInk}" FontSize="12" FontWeight="SemiBold"/>
+          <TextBlock x:Name="HeaderPausedText" Text="{DynamicResource L_Paused}" Foreground="{DynamicResource SceneInk}" FontSize="12" FontWeight="SemiBold" Opacity="0"/>
+        </Grid>
+          </StackPanel>
+        </Border>
+        <Viewbox Width="290" Height="99" StretchDirection="DownOnly" HorizontalAlignment="Left">
+          <StackPanel Width="290">
+            <Grid>
+              <TextBlock x:Name="MonitoringText" Text="{DynamicResource L_MainMonitoring}" FontSize="25" FontWeight="Bold" Foreground="White" TextWrapping="Wrap">
+                <TextBlock.RenderTransform><TranslateTransform/></TextBlock.RenderTransform>
+              </TextBlock>
+              <TextBlock x:Name="PausedText" Text="{DynamicResource L_MainPaused}" FontSize="25" FontWeight="Bold" Foreground="White" TextWrapping="Wrap" Opacity="0">
+                <TextBlock.RenderTransform><TranslateTransform/></TextBlock.RenderTransform>
+              </TextBlock>
+            </Grid>
+            <Grid Margin="0,7,0,0">
+              <TextBlock x:Name="MonitoringSubtitle" Text="{DynamicResource L_MainWatchSubtitle}" Foreground="#E1ECFF" FontSize="14" TextWrapping="Wrap">
+                <TextBlock.RenderTransform><TranslateTransform/></TextBlock.RenderTransform>
+              </TextBlock>
+              <TextBlock x:Name="PausedSubtitle" Text="{DynamicResource L_MainPauseSubtitle}" Foreground="#E1ECFF" FontSize="14" TextWrapping="Wrap" Opacity="0">
+                <TextBlock.RenderTransform><TranslateTransform/></TextBlock.RenderTransform>
+              </TextBlock>
+            </Grid>
+          </StackPanel>
+        </Viewbox>
+        <StackPanel Orientation="Horizontal">
+          <TextBlock x:Name="EventCountText" Text="0" Foreground="{DynamicResource SceneInk}" FontSize="17" FontWeight="SemiBold" Margin="0,0,9,0">
+            <TextBlock.RenderTransform><TranslateTransform x:Name="EventCountTranslate"/></TextBlock.RenderTransform>
+          </TextBlock>
+          <TextBlock x:Name="SessionCountLabel" MaxWidth="244" VerticalAlignment="Center" Foreground="#E1ECFF" FontSize="13" TextWrapping="Wrap"/>
+        </StackPanel>
+      </StackPanel>
+            </Grid>
+            <DockPanel Margin="1,21,0,11">
+              <Button DockPanel.Dock="Right" Click="OnAnalytics" Style="{StaticResource ConceptSectionButton}" Padding="8,4">
+                <StackPanel Orientation="Horizontal"><TextBlock Text="{DynamicResource L_Analytics}" Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold"/>
+                  <Path Data="M1,6 H13 M8,1 L13,6 L8,11" Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.6" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                </StackPanel>
+              </Button>
+              <TextBlock Text="{DynamicResource L_Week}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+            </DockPanel>
+            <Border Style="{StaticResource CardStyle}" CornerRadius="15" Padding="0,16">
+              <UniformGrid Columns="3">
+                <Border Padding="18,0" BorderThickness="0,0,0,0" BorderBrush="{DynamicResource BorderBrush}">
+                  <StackPanel><TextBlock Text="{DynamicResource L_Detections}" FontSize="12" TextTrimming="CharacterEllipsis" ToolTip="{DynamicResource L_Detections}" Foreground="{DynamicResource MutedBrush}"/>
+                    <TextBlock x:Name="WeeklyEvents" FontSize="25" FontWeight="SemiBold" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/></StackPanel>
+                </Border>
+                <Border Padding="18,0" BorderThickness="1,0,0,0" BorderBrush="{DynamicResource BorderBrush}">
+                  <StackPanel><TextBlock Text="{DynamicResource L_ClosedCount}" FontSize="12" TextTrimming="CharacterEllipsis" ToolTip="{DynamicResource L_ClosedCount}" Foreground="{DynamicResource MutedBrush}"/>
+                    <TextBlock x:Name="WeeklyClosed" FontSize="25" FontWeight="SemiBold" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/></StackPanel>
+                </Border>
+                <Border Padding="18,0" BorderThickness="1,0,0,0" BorderBrush="{DynamicResource BorderBrush}">
+                  <StackPanel><TextBlock Text="{DynamicResource L_Estimated}" FontSize="12" TextTrimming="CharacterEllipsis" ToolTip="{DynamicResource L_Estimated}" Foreground="{DynamicResource MutedBrush}"/>
+                    <TextBlock x:Name="WeeklyRam" FontSize="25" FontWeight="SemiBold" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/></StackPanel>
+                </Border>
+              </UniformGrid>
+            </Border>
+            <Grid Margin="0,16,0,0">
+              <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <Button Grid.Row="0" Height="96" Style="{StaticResource RecentActivityButtonStyle}"
             Click="OnOpenHistory" AutomationProperties.Name="{DynamicResource L_RecentLeftovers}">
-      <Grid x:Name="RecentActivityRow" Margin="11,4,11,4">
+      <Grid x:Name="RecentActivityRow" Margin="18,9">
         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-        <TextBlock Text="{DynamicResource L_HistoryHeading}" Foreground="{DynamicResource MutedBrush}" FontSize="10.5"/>
+        <TextBlock Text="{DynamicResource L_HistoryHeading}" Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold" FontSize="13"/>
         <Path Data="{StaticResource IconChevron}" Stroke="{DynamicResource MutedBrush}" Width="12" Height="12"
               Stretch="Uniform" HorizontalAlignment="Right" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
           <Path.RenderTransform><RotateTransform Angle="-90"/></Path.RenderTransform>
         </Path>
-        <Grid Grid.Row="1" Margin="0,3,0,0">
-          <Grid.ColumnDefinitions><ColumnDefinition Width="32"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-          <Border Width="30" Height="30" Background="{DynamicResource SecondaryBrush}" CornerRadius="7"
+        <Grid Grid.Row="1" Margin="0,6,0,0">
+          <Grid.ColumnDefinitions><ColumnDefinition Width="39"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+          <Border Width="39" Height="39" Background="{DynamicResource SecondaryBrush}" CornerRadius="9"
                   HorizontalAlignment="Left" VerticalAlignment="Center">
             <Grid>
               <Path x:Name="RecentAppFallback" Data="{StaticResource IconAppWindow}" Stroke="{DynamicResource MutedBrush}"
@@ -276,19 +376,19 @@
                      RenderOptions.BitmapScalingMode="HighQuality" SnapsToDevicePixels="True"/>
             </Grid>
           </Border>
-          <Grid Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center">
+          <Grid Grid.Column="1" Margin="11,0,0,0" VerticalAlignment="Center">
             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
             <StackPanel Grid.Column="0" Margin="0,0,10,0">
               <TextBlock x:Name="RecentAppText" FlowDirection="LeftToRight" Foreground="{DynamicResource TextBrush}"
-                         FontSize="12.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                         FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
               <TextBlock x:Name="RecentMetaText" Foreground="{DynamicResource MutedBrush}"
-                         FontSize="11.5" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                         FontSize="12.5" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
             </StackPanel>
             <StackPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center">
-              <TextBlock x:Name="RecentTimeText" Foreground="{DynamicResource MutedBrush}" FontSize="10.5"
+              <TextBlock x:Name="RecentTimeText" Foreground="{DynamicResource MutedBrush}" FontSize="12"
                          TextAlignment="Right" HorizontalAlignment="Right"/>
-              <TextBlock x:Name="RecentStatusText" Foreground="{DynamicResource MutedBrush}" FontSize="10"
-                         TextAlignment="Right" HorizontalAlignment="Right" MaxWidth="100" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
+              <TextBlock x:Name="RecentStatusText" Foreground="{DynamicResource MutedBrush}" FontSize="12"
+                         TextAlignment="Right" HorizontalAlignment="Right" MaxWidth="205" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
             </StackPanel>
           </Grid>
         </Grid>
@@ -298,9 +398,9 @@
 
     <Grid Grid.Row="1" Margin="0,8,0,0" VerticalAlignment="Top">
       <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-      <Button x:Name="IgnoredToggle" Height="36" VerticalAlignment="Top" Style="{StaticResource ConceptSectionButton}"
+      <Button x:Name="IgnoredToggle" Height="44" VerticalAlignment="Top" Style="{StaticResource ConceptSectionButton}"
               Click="OnIgnoredToggle" AutomationProperties.Name="{DynamicResource L_IgnoredApps}">
-        <Grid Margin="8,0,8,0">
+        <Grid Margin="14,0,14,0">
           <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
             <Path Data="{StaticResource IconIgnored}" Stroke="{DynamicResource MutedBrush}" Width="17" Height="17" Stretch="Uniform" Margin="0,0,9,0"/>
             <TextBlock Text="{DynamicResource L_IgnoredApps}" Foreground="{DynamicResource MutedBrush}" FontSize="12.5" VerticalAlignment="Center"/>
@@ -313,11 +413,11 @@
           </Path>
         </Grid>
       </Button>
-      <ScrollViewer x:Name="IgnoredContent" Grid.Row="1" Margin="8,0,8,0" Height="0" Opacity="0"
+      <ScrollViewer x:Name="IgnoredContent" Grid.Row="1" Margin="14,0,14,0" Height="0" Opacity="0"
                     VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" ClipToBounds="True">
         <Grid x:Name="IgnoredBody">
         <TextBlock x:Name="EmptyState" Text="{DynamicResource L_NoIgnoredApps}" Foreground="{DynamicResource MutedBrush}"
-                   FontSize="11.5" TextWrapping="Wrap" VerticalAlignment="Top"/>
+                   FontSize="12.5" TextWrapping="Wrap" VerticalAlignment="Top"/>
         <StackPanel x:Name="IgnoredListPanel" Visibility="Collapsed">
           <ListBox x:Name="IgnoredList" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TextBrush}"
                    MaxHeight="80" ItemContainerStyle="{StaticResource ListRowStyle}" SelectionChanged="OnIgnoredSelectionChanged">
@@ -335,24 +435,10 @@
       </ScrollViewer>
     </Grid>
 
-    <Button x:Name="PauseButton" Grid.Row="3" MinWidth="134" Padding="12,0" Height="30" HorizontalAlignment="Left"
-            Style="{StaticResource SkeuoQuietButtonStyle}" Click="OnPauseResume" AutomationProperties.Name="{DynamicResource L_PauseMonitoring}">
-      <Grid>
-        <StackPanel x:Name="PauseButtonContent" Orientation="Horizontal">
-          <Path x:Name="PauseIcon" Data="{StaticResource IconPause}" Stroke="{DynamicResource TextBrush}" Width="16" Height="16" Stretch="Uniform" RenderTransformOrigin="0.5,0.5" Margin="0,0,8,0">
-            <Path.RenderTransform><ScaleTransform/></Path.RenderTransform>
-          </Path>
-          <TextBlock x:Name="PauseButtonText" Text="{DynamicResource L_PauseMonitoring}" Foreground="{DynamicResource TextBrush}" FontSize="12" FontWeight="Medium" VerticalAlignment="Center"/>
-        </StackPanel>
-        <StackPanel x:Name="ResumeButtonContent" Orientation="Horizontal" Opacity="0" IsHitTestVisible="False">
-          <Path x:Name="PauseIncomingIcon" Data="{StaticResource IconResume}" Stroke="{DynamicResource TextBrush}" Width="16" Height="16" Stretch="Uniform" RenderTransformOrigin="0.5,0.5" Margin="0,0,8,0">
-            <Path.RenderTransform><ScaleTransform/></Path.RenderTransform>
-          </Path>
-          <TextBlock x:Name="ResumeButtonText" Text="{DynamicResource L_ResumeMonitoring}" Foreground="{DynamicResource TextBrush}" FontSize="12" FontWeight="Medium" VerticalAlignment="Center"/>
-        </StackPanel>
+            </Grid>
+          </StackPanel>
+        </ScrollViewer>
       </Grid>
-    </Button>
-    </Grid>
     </Grid>
   </Grid>
 </Window>

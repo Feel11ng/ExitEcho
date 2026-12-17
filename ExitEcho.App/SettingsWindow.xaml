@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:ExitEcho.App"
         Title="{DynamicResource L_SettingsTitle}" Icon="/Assets/ExitEcho.ico" FlowDirection="{DynamicResource LocalFlowDirection}"
-        Width="456" Height="620" MinWidth="430" MinHeight="565"
+        Width="488" Height="670" MinWidth="448" MinHeight="565"
         WindowStartupLocation="CenterScreen" ResizeMode="CanResize"
         Style="{StaticResource UtilityWindowStyle}">
   <Window.Resources>
@@ -11,7 +11,7 @@
       <Setter Property="Background" Value="Transparent"/>
       <Setter Property="CornerRadius" Value="8"/>
       <Setter Property="Padding" Value="10,0"/>
-      <Setter Property="Height" Value="46"/>
+      <Setter Property="MinHeight" Value="48"/>
       <Style.Triggers>
         <Trigger Property="IsMouseOver" Value="True">
           <Setter Property="Background" Value="{DynamicResource SecondaryBrush}"/>
@@ -19,8 +19,12 @@
       </Style.Triggers>
     </Style>
     <Style x:Key="SettingsToggle" TargetType="ToggleButton">
+      <EventSetter Event="Loaded" Handler="AnimateToggle"/>
+      <EventSetter Event="Checked" Handler="AnimateToggle"/>
+      <EventSetter Event="Unchecked" Handler="AnimateToggle"/>
       <Setter Property="Width" Value="42"/>
       <Setter Property="Height" Value="24"/>
+      <Setter Property="FocusVisualStyle" Value="{StaticResource KeyboardRing}"/>
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="Template">
         <Setter.Value>
@@ -34,17 +38,6 @@
               </Ellipse>
             </Grid>
             <ControlTemplate.Triggers>
-              <Trigger Property="IsChecked" Value="True">
-                <Setter TargetName="ActiveTrack" Property="Opacity" Value="1"/>
-                <Trigger.EnterActions><BeginStoryboard><Storyboard>
-                  <DoubleAnimation Storyboard.TargetName="ToggleThumb" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)"
-                                   To="18" Duration="0:0:0.18"/>
-                </Storyboard></BeginStoryboard></Trigger.EnterActions>
-                <Trigger.ExitActions><BeginStoryboard><Storyboard>
-                  <DoubleAnimation Storyboard.TargetName="ToggleThumb" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)"
-                                   To="0" Duration="0:0:0.18"/>
-                </Storyboard></BeginStoryboard></Trigger.ExitActions>
-              </Trigger>
               <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Track" Property="Opacity" Value="0.78"/></Trigger>
               <Trigger Property="IsPressed" Value="True"><Setter TargetName="Track" Property="Opacity" Value="0.6"/></Trigger>
             </ControlTemplate.Triggers>
@@ -66,8 +59,8 @@
       </ControlTemplate></Setter.Value></Setter>
     </Style>
     <Style x:Key="SettingsCombo" TargetType="ComboBox">
-      <Setter Property="Width" Value="154"/>
-      <Setter Property="Height" Value="32"/>
+      <Setter Property="Width" Value="178"/>
+      <Setter Property="MinHeight" Value="32"/>
       <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
       <Setter Property="Background" Value="{DynamicResource SecondaryBrush}"/>
       <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
@@ -76,8 +69,8 @@
         <Grid>
           <Border x:Name="Shell" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
                   BorderThickness="1" CornerRadius="8"/>
-          <ContentPresenter Margin="11,0,28,0" VerticalAlignment="Center" Content="{TemplateBinding SelectionBoxItem}"
-                            IsHitTestVisible="False"/>
+          <TextBlock Margin="11,4,28,4" TextWrapping="Wrap" VerticalAlignment="Center"
+                     Text="{TemplateBinding SelectionBoxItem}" IsHitTestVisible="False"/>
           <Path Data="{StaticResource IconChevron}" Stroke="{DynamicResource MutedBrush}" Width="14" Height="14"
                 Stretch="Uniform" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0" IsHitTestVisible="False"/>
           <ToggleButton Background="Transparent" BorderThickness="0" Focusable="False"
@@ -119,40 +112,57 @@
     <Grid.RowDefinitions><RowDefinition Height="42"/><RowDefinition Height="*"/></Grid.RowDefinitions>
     <local:ChromeTitleBar/>
     <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-      <StackPanel Margin="21,16,21,23">
-        <TextBlock Text="{DynamicResource L_SettingsHeading}" FontSize="22" FontWeight="SemiBold" Margin="0,0,0,19"/>
-        <TextBlock Text="{DynamicResource L_General}" Foreground="{DynamicResource MutedBrush}" FontSize="10.5"
-                   FontWeight="SemiBold" Margin="9,0,0,7"/>
+      <StackPanel Margin="26,8,26,23">
+        <StackPanel x:Name="GeneralPage">
+        <TextBlock Text="{DynamicResource L_SettingsHeading}" FontSize="26" FontWeight="Bold" Margin="0,0,0,19"/>
+        <TextBlock Text="{DynamicResource L_General}" Foreground="{DynamicResource AccentBrush}" FontSize="11.5"
+                   FontWeight="SemiBold" Margin="3,0,0,8"/>
+        <Border Style="{StaticResource CardStyle}" CornerRadius="17" Padding="8">
+          <StackPanel>
         <Border Style="{StaticResource SettingsRow}">
-          <Grid><TextBlock Text="{DynamicResource L_Language}" VerticalAlignment="Center" FontSize="13"/>
-            <ComboBox x:Name="LanguageCombo" Style="{StaticResource SettingsCombo}" HorizontalAlignment="Right"
+          <Grid><TextBlock Margin="0,0,184,0" TextWrapping="Wrap" Text="{DynamicResource L_Language}" VerticalAlignment="Center" FontSize="13"/>
+            <ComboBox x:Name="LanguageCombo" AutomationProperties.Name="{DynamicResource L_Language}" Style="{StaticResource SettingsCombo}" HorizontalAlignment="Right"
                       VerticalAlignment="Center" SelectionChanged="OnLanguageChanged">
             </ComboBox>
           </Grid>
         </Border>
         <Border Style="{StaticResource SettingsRow}">
-          <Grid><TextBlock Text="{DynamicResource L_Theme}" VerticalAlignment="Center" FontSize="13"/>
-            <ComboBox x:Name="ThemeCombo" Style="{StaticResource SettingsCombo}" HorizontalAlignment="Right"
+          <Grid><TextBlock Margin="0,0,184,0" TextWrapping="Wrap" Text="{DynamicResource L_Theme}" VerticalAlignment="Center" FontSize="13"/>
+            <ComboBox x:Name="ThemeCombo" AutomationProperties.Name="{DynamicResource L_Theme}" Style="{StaticResource SettingsCombo}" HorizontalAlignment="Right"
                       VerticalAlignment="Center" SelectionChanged="OnThemeChanged"/>
           </Grid>
         </Border>
         <Border Style="{StaticResource SettingsRow}">
-          <Grid><TextBlock Text="{DynamicResource L_StartWithWindows}" VerticalAlignment="Center" FontSize="13"/>
+          <Grid><TextBlock Margin="0,0,184,0" TextWrapping="Wrap" Text="{DynamicResource L_Motion}" VerticalAlignment="Center" FontSize="13"/>
+            <ComboBox x:Name="MotionCombo" Style="{StaticResource SettingsCombo}" HorizontalAlignment="Right"
+                      AutomationProperties.Name="{DynamicResource L_Motion}" SelectionChanged="OnMotionChanged">
+              <ComboBoxItem Tag="auto"/>
+              <ComboBoxItem Tag="eco" Content="{DynamicResource L_MotionEco}"/>
+              <ComboBoxItem Tag="full" Content="{DynamicResource L_MotionFull}"/>
+            </ComboBox>
+          </Grid>
+        </Border>
+        <Border Style="{StaticResource SettingsRow}">
+          <Grid><TextBlock Margin="0,0,49,0" TextWrapping="Wrap" Text="{DynamicResource L_StartWithWindows}" VerticalAlignment="Center" FontSize="13"/>
             <ToggleButton x:Name="StartupToggle" Style="{StaticResource SettingsToggle}" HorizontalAlignment="Right"
                           VerticalAlignment="Center" AutomationProperties.Name="{DynamicResource L_StartWithWindows}"
                           Click="OnStartupToggle"/>
           </Grid>
         </Border>
         <Border Style="{StaticResource SettingsRow}">
-          <Grid><TextBlock Text="{DynamicResource L_ShowNotifications}" VerticalAlignment="Center" FontSize="13"/>
+          <Grid><TextBlock Margin="0,0,49,0" TextWrapping="Wrap" Text="{DynamicResource L_ShowNotifications}" VerticalAlignment="Center" FontSize="13"/>
             <ToggleButton x:Name="NotificationsToggle" Style="{StaticResource SettingsToggle}" HorizontalAlignment="Right"
                           VerticalAlignment="Center" AutomationProperties.Name="{DynamicResource L_ShowNotifications}"
                           Click="OnNotificationsToggle"/>
           </Grid>
         </Border>
-        <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Margin="9,12,9,19"/>
-        <TextBlock Text="{DynamicResource L_MonitoringSection}" Foreground="{DynamicResource MutedBrush}" FontSize="10.5"
-                   FontWeight="SemiBold" Margin="9,0,0,7"/>
+          </StackPanel>
+        </Border>
+        <Border Height="18"/>
+        <TextBlock Text="{DynamicResource L_MonitoringSection}" Foreground="{DynamicResource AccentBrush}" FontSize="11.5"
+                   FontWeight="SemiBold" Margin="3,0,0,8"/>
+        <Border Style="{StaticResource CardStyle}" CornerRadius="17" Padding="8">
+          <StackPanel>
         <Border Style="{StaticResource SettingsRow}">
           <Grid><TextBlock Text="{DynamicResource L_NotificationDelay}" VerticalAlignment="Center" FontSize="13"/>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
@@ -164,17 +174,43 @@
           </Grid>
         </Border>
         <Border Style="{StaticResource SettingsRow}">
-          <Grid><TextBlock Text="{DynamicResource L_IgnoredApps}" VerticalAlignment="Center" FontSize="13"/>
+          <DockPanel>
             <Button Content="{DynamicResource L_Manage}" Style="{StaticResource SecondaryButtonStyle}"
-                    HorizontalAlignment="Right" VerticalAlignment="Center" Click="OnManageIgnored"/>
-          </Grid>
+                    DockPanel.Dock="Right" VerticalAlignment="Center" Click="OnManageIgnored"/>
+            <TextBlock Text="{DynamicResource L_IgnoredApps}" TextWrapping="Wrap" VerticalAlignment="Center" FontSize="13"/>
+          </DockPanel>
         </Border>
-        <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Margin="9,12,9,19"/>
-        <TextBlock Text="{DynamicResource L_About}" Foreground="{DynamicResource MutedBrush}" FontSize="10.5"
-                   FontWeight="SemiBold" Margin="9,0,0,11"/>
+        <Border Style="{StaticResource SettingsRow}">
+          <DockPanel>
+            <Button Content="{DynamicResource L_Manage}" Style="{StaticResource SecondaryButtonStyle}"
+                    DockPanel.Dock="Right" VerticalAlignment="Center" Click="OnRules"/>
+            <TextBlock Text="{DynamicResource L_Rules}" TextWrapping="Wrap" VerticalAlignment="Center" FontSize="13"/>
+          </DockPanel>
+        </Border>
+          </StackPanel>
+        </Border>
+        <Border Height="18"/>
+        <TextBlock Text="{DynamicResource L_About}" Foreground="{DynamicResource AccentBrush}" FontSize="11.5"
+                   FontWeight="SemiBold" Margin="3,0,0,10"/>
+        <Border Style="{StaticResource CardStyle}" CornerRadius="17" Padding="16,12" Margin="0,0,0,10">
+          <StackPanel>
+            <DockPanel>
+              <ToggleButton x:Name="UpdatesToggle" Style="{StaticResource SettingsToggle}" DockPanel.Dock="Right"
+                            VerticalAlignment="Center" AutomationProperties.Name="{DynamicResource L_UpdateCheck}" Click="OnUpdates"/>
+              <TextBlock Text="{DynamicResource L_UpdateCheck}" TextWrapping="Wrap" Margin="0,0,12,0" VerticalAlignment="Center" FontSize="13"/>
+            </DockPanel>
+            <DockPanel x:Name="AutoUpdateRow" Margin="0,10,0,0" Visibility="Collapsed">
+              <ToggleButton x:Name="AutoUpdateToggle" Style="{StaticResource SettingsToggle}" DockPanel.Dock="Right"
+                            VerticalAlignment="Center" AutomationProperties.Name="{DynamicResource L_AutoUpdate}" Click="OnAutoUpdate"/>
+              <TextBlock Text="{DynamicResource L_AutoUpdate}" TextWrapping="Wrap" Margin="0,0,12,0" VerticalAlignment="Center" FontSize="13"/>
+            </DockPanel>
+            <Button x:Name="ReleaseLink" Style="{StaticResource SecondaryButtonStyle}" Margin="0,10,0,0"
+                    HorizontalAlignment="Left" Click="OnRelease" Visibility="Collapsed"/>
+          </StackPanel>
+        </Border>
         <StackPanel Margin="9,0,0,0">
           <StackPanel Orientation="Horizontal">
-            <Image Source="/Assets/logo-20.png" Width="20" Height="20" Margin="0,0,8,0"
+            <Image Source="/ExitEcho;component/Assets/logo-20.png" Width="20" Height="20" Margin="0,0,8,0"
                    RenderOptions.BitmapScalingMode="Fant" SnapsToDevicePixels="True"/>
             <TextBlock Text="{DynamicResource L_Brand}" FlowDirection="LeftToRight" FontSize="13"
                        FontWeight="SemiBold" VerticalAlignment="Center"/>
@@ -182,8 +218,82 @@
           <TextBlock x:Name="VersionText" Foreground="{DynamicResource MutedBrush}" FontSize="11.5" Margin="0,7,0,0"/>
           <TextBlock Text="{DynamicResource L_CreatedBy}" Foreground="{DynamicResource MutedBrush}" FontSize="11.5" Margin="0,4,0,0"/>
           <TextBlock Text="{DynamicResource L_MITLicense}" Foreground="{DynamicResource MutedBrush}" FontSize="11.5" Margin="0,4,0,0"/>
+          <Button x:Name="SupportLink" HorizontalAlignment="Left" Margin="0,12,0,0" Cursor="Hand"
+                  Click="OnSupport" AutomationProperties.Name="{DynamicResource L_SupportDeveloper}"
+                  AutomationProperties.HelpText="GitHub" ToolTip="github.com/Feel11ng/ExitEcho/blob/main/docs/feelven.md">
+            <Button.Template>
+              <ControlTemplate TargetType="Button">
+                <Border x:Name="Surface" CornerRadius="9" Padding="11,8"
+                        Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Path x:Name="Heart" Width="16" Height="15" Stretch="Uniform" StrokeThickness="1.5"
+                          Stroke="{DynamicResource AccentBrush}" StrokeLineJoin="Round"
+                          Data="M 10,17 C 8,15 1,10 1,6 A 4.7,4.7 0 0 1 10,4 A 4.7,4.7 0 0 1 19,6 C 19,10 12,15 10,17 Z"/>
+                    <TextBlock Grid.Column="1" Margin="8,0,12,0" TextWrapping="Wrap" FontSize="12"
+                               FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}"
+                               Text="{DynamicResource L_SupportDeveloper}"/>
+                    <Path Grid.Column="2" Width="11" Height="11" VerticalAlignment="Center"
+                          Stroke="{DynamicResource MutedBrush}" StrokeThickness="1.3"
+                          Data="M 1,10 L 10,1 M 2,1 L 10,1 10,9"/>
+                  </Grid>
+                </Border>
+                <ControlTemplate.Triggers>
+                  <Trigger Property="IsMouseOver" Value="True">
+                    <Setter TargetName="Surface" Property="Background" Value="{DynamicResource HoverBrush}"/>
+                    <Setter TargetName="Heart" Property="Fill" Value="{DynamicResource AccentBrush}"/>
+                  </Trigger>
+                  <Trigger Property="IsKeyboardFocused" Value="True">
+                    <Setter TargetName="Surface" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                  </Trigger>
+                  <Trigger Property="IsPressed" Value="True">
+                    <Setter TargetName="Surface" Property="Opacity" Value="0.72"/>
+                  </Trigger>
+                </ControlTemplate.Triggers>
+              </ControlTemplate>
+            </Button.Template>
+          </Button>
           <TextBlock Text="{DynamicResource L_PrivacyLabel}" Foreground="{DynamicResource TextBrush}" FontSize="11.5" Margin="0,11,0,0"/>
           <TextBlock Text="{DynamicResource L_PrivacyLocal}" Foreground="{DynamicResource MutedBrush}" FontSize="11.5" Margin="0,3,0,0" TextWrapping="Wrap"/>
+        </StackPanel>
+      </StackPanel>
+        <StackPanel x:Name="GamingPage">
+          <TextBlock Text="{DynamicResource L_GameMode}" FontSize="28" FontWeight="Bold" Margin="0,0,0,18"/>
+          <Grid Height="202">
+            <Border CornerRadius="19" Background="#1B1236"/>
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="218"/><ColumnDefinition/></Grid.ColumnDefinitions>
+              <local:SignalArt Mode="game" Grid.Column="1" FlowDirection="LeftToRight" Margin="0,2,6,2"/>
+            </Grid>
+            <StackPanel Width="216" Margin="22,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center">
+              <TextBlock x:Name="GameStateLabel" FontSize="21" Foreground="White" TextWrapping="Wrap" FontWeight="SemiBold"/>
+              <ToggleButton x:Name="GameToggle" Margin="0,16,0,0" Style="{StaticResource SettingsToggle}" HorizontalAlignment="Left"
+                            AutomationProperties.Name="{DynamicResource L_GameMode}" Click="OnGameToggle"/>
+            </StackPanel>
+          </Grid>
+          <TextBlock Text="{DynamicResource L_GameHint}" Foreground="{DynamicResource MutedBrush}" FontSize="14" TextWrapping="Wrap" Margin="2,20,2,24"/>
+        <StackPanel x:Name="GameOptionsPanel" Margin="0,4,0,10">
+          <Border Style="{StaticResource CardStyle}" Padding="18" CornerRadius="14">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource L_CustomGames}" FontSize="17" FontWeight="SemiBold"/>
+              <TextBlock Text="{DynamicResource L_CustomGamesHint}" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" FontSize="13" Margin="0,6,0,17"/>
+          <ItemsControl x:Name="Games">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <DockPanel Margin="0,0,0,8">
+                  <Button DockPanel.Dock="Right" Content="{DynamicResource L_DeleteRule}" Click="OnRemoveGame"
+                          Style="{StaticResource SecondaryButtonStyle}" Margin="8,0,0,0"/>
+                  <TextBlock Text="{Binding}" TextWrapping="Wrap" FlowDirection="LeftToRight" FontSize="11.5" VerticalAlignment="Center"/>
+                </DockPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Button Content="{DynamicResource L_AddGame}" Click="OnAddGame" Style="{StaticResource SecondaryButtonStyle}" HorizontalAlignment="Left"/>
+            </StackPanel>
+          </Border>
+        </StackPanel>
         </StackPanel>
       </StackPanel>
     </ScrollViewer>

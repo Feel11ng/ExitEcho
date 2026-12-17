@@ -1,0 +1,53 @@
+<Window x:Class="ExitEcho.App.ProcessInfoWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:ExitEcho.App"
+        Title="{DynamicResource L_ProcessInfo}" Icon="/Assets/ExitEcho.ico"
+        FlowDirection="{DynamicResource LocalFlowDirection}" Style="{StaticResource UtilityWindowStyle}"
+        WindowStartupLocation="CenterOwner" Width="502" Height="525" MinWidth="420" MinHeight="395" ShowInTaskbar="False">
+  <Window.Resources>
+    <Style x:Key="Hint" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="11.5"/>
+      <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
+      <Setter Property="Margin" Value="0,10,0,3"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+    <Style x:Key="Value" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+      <Setter Property="FlowDirection" Value="LeftToRight"/>
+    </Style>
+  </Window.Resources>
+  <Grid>
+    <Grid.RowDefinitions><RowDefinition Height="42"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <local:ChromeTitleBar/>
+    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Margin="22,10,22,6">
+        <TextBlock x:Name="TitleText" Style="{StaticResource Value}" FontWeight="SemiBold" FontSize="21"/>
+        <TextBlock x:Name="Stats" Style="{StaticResource Hint}" Margin="0,4,0,14"/>
+        <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="1" CornerRadius="10" Padding="14,2,14,13">
+          <StackPanel>
+            <TextBlock Text="{DynamicResource L_Relation}" Style="{StaticResource Hint}"/>
+            <TextBlock x:Name="Role" Style="{StaticResource Value}"/>
+            <TextBlock x:Name="Tree" Style="{StaticResource Value}" Margin="0,3,0,0" FontWeight="SemiBold"/>
+            <TextBlock Text="{DynamicResource L_Purpose}" Style="{StaticResource Hint}"/>
+            <TextBlock x:Name="Description" Style="{StaticResource Value}"/>
+            <TextBlock Text="{DynamicResource L_Publisher}" Style="{StaticResource Hint}"/>
+            <TextBlock x:Name="Publisher" Style="{StaticResource Value}"/>
+            <TextBlock Text="{DynamicResource L_Signature}" Style="{StaticResource Hint}"/>
+            <TextBlock x:Name="Trust" Style="{StaticResource Value}" FontWeight="SemiBold"/>
+            <TextBlock x:Name="Signer" Style="{StaticResource Value}"/>
+          </StackPanel>
+        </Border>
+        <TextBlock Text="EXE" Style="{StaticResource Hint}"/>
+        <TextBox x:Name="ImagePath" FlowDirection="LeftToRight" TextWrapping="Wrap" IsReadOnly="True"
+                 Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TextBrush}" FontSize="12"/>
+        <TextBlock x:Name="Version" Style="{StaticResource Hint}"/>
+      </StackPanel>
+    </ScrollViewer>
+    <Button Grid.Row="2" Content="{DynamicResource L_Close}" Style="{StaticResource SecondaryButtonStyle}"
+            IsCancel="True" Margin="22,10,22,16" HorizontalAlignment="Right"/>
+  </Grid>
+</Window>
