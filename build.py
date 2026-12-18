@@ -54,7 +54,7 @@ for ru in range(2):
 <link rel="canonical" href="{url}"><link rel="alternate" hreflang="en" href="{base}"><link rel="alternate" hreflang="ru" href="{base}ru/"><link rel="alternate" hreflang="x-default" href="{base}">
 <meta property="og:type" content="website"><meta property="og:title" content="{title}"><meta property="og:url" content="{url}"><meta property="og:description" content="{desc}"><meta property="og:image" content="{base}media/cover-{lang}.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{m}logo-32.png"><link rel="stylesheet" href="{p}echo.css?v=4">
-<script defer src="{p}echo.js?v=4"></script><script type="application/ld+json">{json.dumps(schema,ensure_ascii=False)}</script>
+<script defer src="{p}echo.js?v=5"></script><script type="application/ld+json">{json.dumps(schema,ensure_ascii=False)}</script>
 </head><body id="top">
 <header><nav class="wrap"><a class="word" href="{root}">{logo}</a>
 <div class="links"><a href="#tour">{l('Interface','Интерфейс')}</a><a href="#start">{l('Quick start','Как начать')}</a><a href="#faq">FAQ</a><a href="{repo}">GitHub {arrow}</a></div>

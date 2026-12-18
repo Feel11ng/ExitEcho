@@ -388,8 +388,8 @@ function resolveDemo(ended){
  $('.inspector .choice').inert=true
  $('.outcome').hidden=false
  $('.outcome p').textContent=ended?
-  (ru?'Оба процесса в примере завершены.':'Both demo processes have ended.'):
-  (ru?'DemoApp продолжает работать. ExitEcho больше не будет напоминать об этом приложении.':'DemoApp keeps running. ExitEcho will skip future alerts for this app.')
+  (ru?'РћР±Р° РїСЂРѕС†РµСЃСЃР° РІ РїСЂРёРјРµСЂРµ Р·Р°РІРµСЂС€РµРЅС‹.':'Both demo processes have ended.'):
+  (ru?'DemoApp РїСЂРѕРґРѕР»Р¶Р°РµС‚ СЂР°Р±РѕС‚Р°С‚СЊ. ExitEcho Р±РѕР»СЊС€Рµ РЅРµ Р±СѓРґРµС‚ РЅР°РїРѕРјРёРЅР°С‚СЊ РѕР± СЌС‚РѕРј РїСЂРёР»РѕР¶РµРЅРёРё.':'DemoApp keeps running. ExitEcho will skip future alerts for this app.')
  $('#again').focus({preventScroll:true})
 }
 $('#ignore').onclick=()=>resolveDemo(false)
@@ -411,7 +411,7 @@ function change(index){
  next.src=shot.src.replace(/[^/]+\.png$/,tab.dataset.img+'.png')
  next.decode().then(()=>{
   if(tab!==tabs[current])return
-  shot.src=next.src; shot.alt='ExitEcho · '+tab.textContent
+  shot.src=next.src; shot.alt='ExitEcho В· '+tab.textContent
   if(moving)shot.animate([{opacity:.55,transform:'scale(1.025)'},{opacity:1,transform:'none'}],{duration:420,easing:'ease-out'})
  }).catch(()=>{if(tab===tabs[current])shot.src=next.src})
 }
@@ -437,7 +437,7 @@ $('#gaming').onclick=()=>{
  $('#gaming').setAttribute('aria-checked',on)
  $('.alert').setAttribute('aria-hidden',on)
  $('.quiet').setAttribute('aria-hidden',!on)
- $('.gamestatus [role]').textContent=on?(ru?'Уведомления на паузе':'Alerts paused'):(ru?'Уведомления включены':'Alerts on')
+ $('.gamestatus [role]').textContent=on?(ru?'РЈРІРµРґРѕРјР»РµРЅРёСЏ РЅР° РїР°СѓР·Рµ':'Alerts paused'):(ru?'РЈРІРµРґРѕРјР»РµРЅРёСЏ РІРєР»СЋС‡РµРЅС‹':'Alerts on')
 }
 // The app links work independently of GitHub statistics.
 async function stats(){
@@ -448,7 +448,7 @@ async function stats(){
   const total=list.flatMap(r=>r.assets).reduce((n,a)=>n+(/\.(exe|zip)$/i.test(a.name)?a.download_count:0),0)
   if(total){
    const plural=new Intl.PluralRules('ru').select(total)
-   const suffix=ru?({one:'скачивание',few:'скачивания',many:'скачиваний'}[plural]):(total===1?'download':'downloads')
+   const suffix=ru?({one:'СЃРєР°С‡РёРІР°РЅРёРµ',few:'СЃРєР°С‡РёРІР°РЅРёСЏ',many:'СЃРєР°С‡РёРІР°РЅРёР№'}[plural]):(total===1?'download':'downloads')
    $('#downloads').textContent=total.toLocaleString(ru?'ru':'en')+' '+suffix
   }
   const tag=list[0]?.tag_name
