@@ -37,4 +37,4 @@ ExitEcho monitors local process and window information to show possible leftover
 
 The portable app does not install a system service. Optional **Start with Windows** creates an `ExitEcho` value under `HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run`; disabling the option removes that value. ExitEcho does not change other system settings without an explicit user action. Third-party components used by the app are documented in [third-party notices](../THIRD_PARTY_NOTICES.md); no third-party network service is required at runtime.
 
-To remove the portable app and, optionally, its local data, follow [Uninstall the portable app](../README.md#uninstall-the-portable-app).
+To remove the portable app and, optionally, its local data, follow [Uninstall the portable app](guide.md#uninstall-the-portable-app).
