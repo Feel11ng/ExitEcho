@@ -6,7 +6,7 @@
 
 ExitEcho показывает, какие процессы остались после закрытия окна Windows и сколько памяти они занимают. **Вы решаете, что закрыть.**
 
-[Как начать](#get-started) · [Что нового в 1.0.3](https://github.com/Feel11ng/ExitEcho/releases/tag/v1.0.3) · [Интерфейс](#gallery) · [Все сборки](https://github.com/Feel11ng/ExitEcho/releases/latest) · [Поддержать Feelven](feelven.md)
+[Сайт](https://feel11ng.github.io/ExitEcho/ru/) · [Как начать](#get-started) · [Что нового в 1.0.3](https://github.com/Feel11ng/ExitEcho/releases/tag/v1.0.3) · [Интерфейс](#gallery) · [Все сборки](https://github.com/Feel11ng/ExitEcho/releases/latest) · [Поддержать Feelven](feelven.md)
 
 <p align="center">
   <a href="https://raw.githubusercontent.com/Feel11ng/ExitEcho/main/assets/v1/ru.mp4"><img src="../assets/v1/ru.gif" width="640" alt="Уведомление, сведения о процессах, история и игровой режим"></a>

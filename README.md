@@ -6,7 +6,7 @@
 
 ExitEcho shows which processes keep running after you close a Windows app and how much RAM each uses. **You decide what to close.**
 
-[Quick start](#get-started) · [New in 1.0.3](https://github.com/Feel11ng/ExitEcho/releases/tag/v1.0.3) · [Screenshots](#gallery) · [All downloads](https://github.com/Feel11ng/ExitEcho/releases/latest) · [Support Feelven](docs/feelven.md)
+[Website](https://feel11ng.github.io/ExitEcho/) · [Quick start](#get-started) · [New in 1.0.3](https://github.com/Feel11ng/ExitEcho/releases/tag/v1.0.3) · [Screenshots](#gallery) · [All downloads](https://github.com/Feel11ng/ExitEcho/releases/latest) · [Support Feelven](docs/feelven.md)
 
 <p align="center">
   <a href="https://raw.githubusercontent.com/Feel11ng/ExitEcho/main/assets/v1/en.mp4"><img src="assets/v1/en.gif" width="640" alt="ExitEcho alert, process details, history and game mode"></a>
