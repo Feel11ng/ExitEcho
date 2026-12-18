@@ -128,7 +128,8 @@ h1{font-size:min(10.3vw,17.1svh,178px);line-height:1.11;letter-spacing:-.085em;f
 .explain,.result,.skip,[data-phase=closed] .intro,[data-phase=closed] .object,[data-phase=closed] .scroll{opacity:0;visibility:hidden;pointer-events:none}
 [data-phase=closed] .explain,[data-phase=closed] .result,[data-phase=closed] .skip{opacity:1;visibility:visible;pointer-events:auto}
 .skip{position:absolute;left:0}
-.journey:not(.live) *{animation-play-state:paused!important}
+.journey:not(.live) :is(.field img,.scroll svg,#motion i){animation-play-state:paused!important}
+.live .specular{will-change:transform}
 
 
 /* Actual UI, in its original aspect ratio. */
@@ -227,7 +228,7 @@ html:has(dialog[open]){overflow:hidden}
 
 
 /* Motion settings affect the interactive scenes and all in-page jumps. */
-.field canvas{visibility:hidden;mask-image:linear-gradient(transparent,#000 22%,#000 85%,transparent)}
+.field canvas{visibility:hidden}
 .gpu canvas{visibility:visible}
 .gpu img{visibility:hidden}
 .intro,.explain,.result,.object,.skip,.scroll{transition:opacity .42s,transform .74s cubic-bezier(.16,.76,.18,1),visibility 0s}

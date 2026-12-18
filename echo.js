@@ -5,7 +5,7 @@ const smooth=x=>clamp(x)**2*(3-2*clamp(x))
 const motion=matchMedia('(prefers-reduced-motion: reduce)')
 const ru=document.documentElement.lang==='ru'
 function field(canvas,img) {
- const gl=canvas.getContext('webgl',{alpha:false,antialias:false,depth:false,stencil:false,
+ const gl=canvas.getContext('webgl',{alpha:true,antialias:false,depth:false,stencil:false,
    powerPreference:'low-power',failIfMajorPerformanceCaveat:true})
  if(!gl || gl.getParameter(gl.MAX_TEXTURE_SIZE)<img.naturalWidth)return
  const prog=gl.createProgram()
@@ -35,9 +35,12 @@ function field(canvas,img) {
    float x=uv.x;
    float depth=smoothstep(.15,.83,y);
    vec2 d=(uv-pointer.xy)*vec2(state.x,1.);
-   float len=length(d);
-   float lift=exp(-len*len*26.)*pointer.z;
-   float pulse=sin(59.*len-pointer.w*7.)*exp(-abs(len-pointer.w*.32)*15.)*max(0.,1.-pointer.w);
+   float lift=0.,pulse=0.;
+   if(pointer.z>0.)lift=exp(-dot(d,d)*26.)*pointer.z;
+   if(pointer.w<1.){
+    float len=length(d);
+    pulse=sin(59.*len-pointer.w*7.)*exp(-abs(len-pointer.w*.32)*15.)*(1.-pointer.w);
+   }
    float roll=sin(8.*x+3.1*y+t*.51)*.021 + cos(16.*x-4.*y-t*.65)*.012;
    float drift=sin(4.5*y+3.*x-t*.35)*.012;
    p.y+=y*min(1.,(1.-y)*6.)*(roll+drift+.04*lift+.014*pulse);
@@ -45,14 +48,21 @@ function field(canvas,img) {
    p+=(vec2(.5,.63)-p)*state.y*.21;
    p-=d*(.105*lift+.12*pulse);
    vec3 c=texture2D(sea,p).rgb;
-   float sheen=pow(max(0.,sin(p.x*7.+p.y*4.-t*.71)),8.);
+   float sheen=max(0.,sin(p.x*7.+p.y*4.-t*.71));
+   sheen*=sheen; sheen*=sheen; sheen*=sheen;
    c*=.93+sheen*.31+lift*.48+pulse*.45;
    c+=vec3(.02,.07,.2)*lift*depth;
    float grain=fract(52.982*fract(dot(floor(p*vec2(1440.,810.)),vec2(.06711056,.00583715))));
-   float sparkle=pow(max(0.,cos(grain*62.+t*2.2+x*15.)),40.)*smoothstep(.85,1.,grain);
+   float sparkle=max(0.,cos(grain*62.+t*2.2+x*15.));
+   sparkle*=sparkle; sparkle*=sparkle; sparkle*=sparkle;
+   float power8=sparkle;
+   sparkle*=sparkle; sparkle*=sparkle;
+   sparkle*=power8*smoothstep(.85,1.,grain);
    c+=sparkle*c.g*vec3(.75,.92,1.)*(1.+lift*4.);
    c+=vec3(.02,.1,.33)*max(0.,pulse)*.65;
-   gl_FragColor=vec4(c,1.);
+   // Match the static image fade in the same pass instead of masking the full viewport.
+   float opacity=min(1.,min(y/.22,(1.-y)/.15));
+   gl_FragColor=vec4(clamp(c,0.,1.)*opacity,opacity);
  }`)
  gl.linkProgram(prog)
  if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error('WebGL link failed')
@@ -72,9 +82,10 @@ function field(canvas,img) {
  return {
   resize(w,h){
    const ratio=Math.min(devicePixelRatio,Math.sqrt(2190000/(w*h)),1.8)
-   canvas.width=Math.round(w*ratio)
-   canvas.height=Math.round(h*ratio)
+   const width=Math.round(w*ratio),height=Math.round(h*ratio)
    aspect=w/h
+   if(canvas.width!==width)canvas.width=width
+   if(canvas.height!==height)canvas.height=height
    gl.viewport(0,0,canvas.width,canvas.height)
   },
   draw(t,x,y,gain,pulse,s){
@@ -90,43 +101,54 @@ function field(canvas,img) {
 const all=q=>Array.from(document.querySelectorAll(q))
 const html=document.documentElement
 const stage=$('.stage'), scene=$('.journey'), glass=$('.glass'), media=$('.field')
+const shine=$('.specular'), trail=$('#trail'), object=$('.object')
+const housing=$('.housing'), planet=$('.planet'), ridge=$('.ridge'), setup=$('.setup')
+const tour=$('.gallery'), game=$('#game'), install=$('.start-grid'), modal=$('dialog')
 const poster=$('.field img'), canvas=$('.field canvas')
 let moving=!motion.matches, live=false, render, initialized=false, frame, last=0
 let scrollMode=false, closed=false, pos=0
 const aim={x:.7,y:.5,gain:0},cursor={...aim}
-let pulse=-1e4, burst=0
+let pulse=-1e4, burst=0, dirtySize=true, previousSpread=-1
 function dissolve(reverse){
- const surf=$('#trail'), ctx=surf.getContext('2d')
  cancelAnimationFrame(burst)
+ if(!moving||!live){trail.hidden=true;return}
+ const ctx=trail.getContext('2d')
  if(!ctx)return
- ctx.clearRect(0,0,surf.width,surf.height)
- if(!moving||!live)return
- const box=surf.getBoundingClientRect()
+ const box=trail.parentNode.getBoundingClientRect()
  const d=Math.min(1.45,devicePixelRatio)
- surf.width=box.width*d; surf.height=box.height*d
- ctx.scale(d,d)
- const card=$('.object').getBoundingClientRect()
+ const card=object.getBoundingClientRect()
  const cx=card.x-box.x+card.width*.59,cy=card.y-box.y+card.height*.43
  const targets=all('.rows>div').map(node=>node.getBoundingClientRect())
+ // Keep the particle surface across replays. Only the area near the panel is touched.
+ const left=Math.floor(box.width*(innerWidth>840 ? .225 : 0))
+ const top=Math.floor(box.height*(innerWidth<=840 ? .18 : 0))
+ const width=Math.ceil((box.width-left)*d),height=Math.ceil((box.height-top)*d)
+ trail.style.left=left+'px';trail.style.top=top+'px'
+ trail.style.width=width/d+'px';trail.style.height=height/d+'px'
+ if(trail.width!==width)trail.width=width
+ if(trail.height!==height)trail.height=height
+ ctx.setTransform(d,0,0,d,-d*left,-d*top)
+ ctx.globalCompositeOperation='lighter'
+ trail.hidden=false
  const points=Array.from({length:box.width>700?940:410},(_,i)=>{
   const t=targets[i%2], k=Math.random()-.5
+  const amp=card.width*(Math.random()-.5)
   return {x:cx+card.width*.29*k,y:cy+card.width*.29*k*(i%3?-1:1),u:t.x-box.x+t.width*(i%2?.24:.76)*Math.random(),v:t.bottom-box.y,
-    r:Math.random()*1.7+.3,amp:card.width*(Math.random()-.5),lag:Math.random()*.32}
+    r:Math.random()*1.7+.3,amp:amp*.88,bend:Math.sin(amp)*card.height*.34,lag:Math.random()*.32}
  })
  const t0=performance.now()
  function paint(now){
   const u=clamp((now-t0)/1020)
-  ctx.clearRect(0,0,box.width,box.height)
-  if(u===1||!moving||!live){surf.width=surf.height=1;return}
-  ctx.globalCompositeOperation='lighter'
+  ctx.clearRect(left,top,width/d,height/d)
+  if(u===1||!moving||!live||modal.open){trail.hidden=true;return}
   for(const a of points){
    const f=clamp(((reverse?1-u:u)-a.lag)/.68)
    if(!f||f===1)continue
    const s=smooth(f), wave=Math.sin(f*Math.PI)
    ctx.globalAlpha=wave*.9
    ctx.fillStyle=a.r>1.6?'#ebf6ff':'#528cff'
-   const x=a.x+(a.u-a.x)*s+wave*a.amp*.88
-   const y=a.y+(a.v-a.y)*s+wave*Math.sin(a.amp)*card.height*.34
+   const x=a.x+(a.u-a.x)*s+wave*a.amp
+   const y=a.y+(a.v-a.y)*s+wave*a.bend
    ctx.fillRect(x,y,a.r,a.r)
   }
   burst=requestAnimationFrame(paint)
@@ -145,7 +167,7 @@ function phase(next){
  scene.dataset.phase=closed?'closed':'open'
  for(const el of all('.intro,.object,.scroll'))el.inert=closed
  for(const el of all('.explain,.result,.skip'))el.inert=!closed
- if(!next){$('.outcome').hidden=true; $('.inspector .choice').inert=false}
+ if(!next){run();$('.outcome').hidden=true; $('.inspector .choice').inert=false}
 }
 function playDemo(next){
  manual=scrollMode?(next ? .84 : 0):null
@@ -163,22 +185,35 @@ for(const button of all('.closeApp,#hint,.scroll'))button.onclick=()=>playDemo(t
 for(const button of all('.reset,#again'))button.onclick=()=>playDemo(false)
 function tick(now){
  frame=0
- if(!live||!moving||document.hidden||$('dialog').open)return
+ if(!live||!moving||document.hidden||modal.open)return
+ if(dirtySize&&render){
+  render.resize(media.offsetWidth,media.offsetHeight)
+  dirtySize=false
+ }
  const k=1-Math.exp(-Math.min(90,now-last)/108)
  last=now
  for(const prop of ['x','y','gain'])cursor[prop]+=(aim[prop]-cursor[prop])*k
  const {x,y,gain}=cursor,t=now/1000
  const spread=smooth(pos/.46)
  if(!closed){
-  glass.style.setProperty('--ry',26+(x-.7)*gain*20-23*spread+2*Math.cos(t*.84)+'deg')
-  glass.style.setProperty('--rx',-11-(y-.5)*gain*20+1.6*Math.sin(t*.7)+13*spread+'deg')
-  glass.style.setProperty('--rz',-8+1.4*Math.cos(t*.73)+9*spread+'deg')
-  glass.style.setProperty('--space',6.6+spread*3+'%')
-  glass.style.setProperty('--fan',spread*2.7+'deg')
-  glass.style.setProperty('--shine',-11+16*Math.sin(.82*t)+(x-.72)*gain*85+spread*15+'%')
+  // The rotations belong to the parent only. Inherited custom properties would
+  // otherwise restyle the glass, all six panes and their children every frame.
+  const ry=26+(x-.7)*gain*20-23*spread+2*Math.cos(t*.84)
+  const rx=-11-(y-.5)*gain*20+1.6*Math.sin(t*.7)+13*spread
+  const rz=-8+1.4*Math.cos(t*.73)+9*spread
+  glass.style.transform='rotateX('+rx+'deg) rotateY('+ry+'deg) rotateZ('+rz+'deg)'
+  if(spread!==previousSpread){
+   previousSpread=spread
+   glass.style.setProperty('--space',6.6+spread*3+'%')
+   glass.style.setProperty('--fan',spread*2.7+'deg')
+  }
+  shine.style.transform='translateX('+(-11+16*Math.sin(.82*t)+(x-.72)*gain*85+spread*15)+'%)'
  }
- if(render)render.draw(t,x,y,gain,Math.min(2,(now-pulse)/1000),pos)
- frame=requestAnimationFrame(tick)
+ if(render){
+  render.draw(t,x,y,gain,Math.min(2,(now-pulse)/1000),pos)
+  if(!media.classList.contains('gpu'))media.classList.add('gpu')
+ }
+ if(!closed||render)frame=requestAnimationFrame(tick)
 }
 function run(){
  if(!frame&&live&&moving&&!document.hidden)frame=requestAnimationFrame(tick)
@@ -187,12 +222,15 @@ function init(){
  if(!moving||!poster.naturalWidth||initialized||!live)return
  initialized=true
  try{render=field(canvas,poster)}catch{render=null}
- if(render){
-  render.resize(media.offsetWidth,media.offsetHeight)
-  media.classList.add('gpu')
- }
+ dirtySize=true
+ run()
 }
-canvas.addEventListener('webglcontextlost',()=>{media.classList.remove('gpu');render=null})
+canvas.addEventListener('webglcontextlost',e=>{
+ e.preventDefault()
+ media.classList.remove('gpu')
+ render=null
+})
+canvas.addEventListener('webglcontextrestored',()=>{initialized=false;init()})
 poster.addEventListener('load',init)
 new IntersectionObserver(([entry])=>{
  live=entry.isIntersecting
@@ -208,7 +246,6 @@ stage.addEventListener('pointermove',e=>{
 stage.addEventListener('pointerleave',()=>aim.gain=0)
 stage.addEventListener('pointerdown',()=>pulse=performance.now())
 document.addEventListener('visibilitychange',run)
-const tour=$('.gallery'), game=$('#game'), install=$('.start-grid')
 let pending=false, manual=null
 function progress(el){
  const r=el.getBoundingClientRect()
@@ -216,21 +253,22 @@ function progress(el){
 }
 function scrub(){
  pending=false
- const section=document.getElementById(location.hash.slice(1))
+ const section=location.hash&&document.getElementById(location.hash.slice(1))
  anchored=section&&Math.abs(section.getBoundingClientRect().top)<64?section:null
+ // Read geometry together, before changing any transform.
+ const rise=moving?1-smooth(progress(tour)/.44):0
+ const arc=moving ? .5-progress(game):0
+ const slide=moving?1-smooth(progress(install)/.46):0
  const travel=scene.offsetHeight-stage.offsetHeight
  pos=scrollMode&&travel>0?clamp(scrollY/travel):0
  if(manual!==null&&(Math.abs(pos-manual)<.02||!scrollMode))manual=null
  if(scrollMode&&manual===null)phase(closed?pos>.35:pos>.435)
 
  if(!moving)return
- const rise=1-smooth(progress(tour)/.44)
- $('.housing').style.transform='rotateX('+rise*32+'deg) scale('+(1-.16*rise)+')'
- const arc=.5-progress(game)
- $('.planet').style.transform='translateY('+arc*72+'%)'
- $('.ridge').style.transform='translateY('+arc*-7+'%)'
- const slide=1-smooth(progress(install)/.46)
- $('.setup').style.transform='translateY('+slide*22+'%) rotateY('+slide*-22+'deg)'
+ housing.style.transform='rotateX('+rise*32+'deg) scale('+(1-.16*rise)+')'
+ planet.style.transform='translateY('+arc*72+'%)'
+ ridge.style.transform='translateY('+arc*-7+'%)'
+ setup.style.transform='translateY('+slide*22+'%) rotateY('+slide*-22+'deg)'
 }
 let anchored=null
 function adjust(){
@@ -249,7 +287,7 @@ function adjust(){
   }
  }
 
- if(render)render.resize(media.offsetWidth,media.offsetHeight)
+ dirtySize=true
  scrub()
 }
 function setMotion(value){
@@ -258,9 +296,11 @@ function setMotion(value){
  html.classList.toggle('opt-in',value)
  $('#motion').setAttribute('aria-pressed',value)
  if(!moving){
-  for(const sel of ['.housing','.planet','.ridge','.setup','.glass'])$(sel).removeAttribute('style')
+  for(const node of [housing,planet,ridge,setup,glass,shine])node.removeAttribute('style')
+  previousSpread=-1
+  for(const animation of document.getAnimations())if(!animation.animationName)animation.cancel()
   media.classList.remove('gpu')
- }else if(render)media.classList.add('gpu')
+ }
  adjust();init();run()
 }
 window.addEventListener('resize',adjust)
@@ -285,7 +325,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&!$('#menu').hidden){downloadMenu(false);toggle.focus()}
 })
 
-const dialog=$('dialog'), film=$('video'), large=$('#large'), shot=$('#shot')
+const dialog=modal, film=$('video'), large=$('#large'), shot=$('#shot')
 function show(el){
  for(const child of [film,large,$('#confirm')])child.hidden=child!==el
  dialog.showModal()

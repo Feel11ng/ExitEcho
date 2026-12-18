@@ -29,9 +29,9 @@ for ru in range(2):
  p=l('./','../')
  m=p+'media/'
  url=base+path
- title=l('ExitEcho — See what stays running on Windows | Feelven','ExitEcho — что работает после закрытия окна Windows | Feelven')
+ title=l('ExitEcho — See what stays running on Windows | Feelven Studio','ExitEcho — что работает после закрытия окна Windows | Feelven Studio')
  desc=l('ExitEcho shows which processes keep running after you close a window and how much RAM they use. Try the interactive demo or download the free Windows app.','ExitEcho покажет, какие процессы остались после закрытия окна и сколько памяти они занимают. Попробуйте демо или скачайте бесплатную программу для Windows.')
- schema={'@context':'https://schema.org','@type':'SoftwareApplication','name':'ExitEcho','alternateName':'Exit Echo','publisher':{'@type':'Organization','name':'Feelven','url':'https://feel11ng.github.io/'},'operatingSystem':'Windows','applicationCategory':'UtilitiesApplication','url':url,'description':desc,'inLanguage':lang,'downloadUrl':setup,'screenshot':base+'media/'+lang+'/home.png','offers':{'@type':'Offer','price':'0','priceCurrency':'USD'}}
+ schema={'@context':'https://schema.org','@type':'SoftwareApplication','name':'ExitEcho','alternateName':'Exit Echo','publisher':{'@type':'Organization','name':'Feelven Studio','url':'https://feel11ng.github.io/'},'operatingSystem':'Windows','applicationCategory':'UtilitiesApplication','url':url,'description':desc,'inLanguage':lang,'downloadUrl':setup,'screenshot':base+'media/'+lang+'/home.png','offers':{'@type':'Offer','price':'0','priceCurrency':'USD'}}
  faq=texts[lang]['faq']
  faq.insert(1,(l('Why wait eight seconds?','Зачем ждать восемь секунд?'),l('Apps often need a few seconds to finish saving. You can set the delay from 3 to 60 seconds. Disk activity can extend it by another five seconds.','Программе может понадобиться время, чтобы сохранить файлы. Задержку можно настроить от 3 до 60 секунд. При активной работе с файлами ExitEcho может дать ещё 5 секунд.')))
  questions=''.join(f'<details><summary>{q}<i></i></summary><p>{a}</p></details>' for q,a in faq)
@@ -44,7 +44,7 @@ for ru in range(2):
  money=l('Support','Поддержать')
  language=l('RU','EN')
  demo=l('Try closing the window','Закройте окно')
- logo='<img class="brand" src="/static/logo.svg" alt="Feelven">'
+ logo='<img class="brand" src="/static/logo.svg" alt="Feelven Studio">'
  panel=l('Demo only. No access to your computer.','Это пример. У сайта нет доступа к вашим процессам.')
  html=f"""<!doctype html>
 <html lang="{lang}"><head>
@@ -53,8 +53,8 @@ for ru in range(2):
 <title>{title}</title><meta name="description" content="{desc}"><meta name="theme-color" content="#030405">
 <link rel="canonical" href="{url}"><link rel="alternate" hreflang="en" href="{base}"><link rel="alternate" hreflang="ru" href="{base}ru/"><link rel="alternate" hreflang="x-default" href="{base}">
 <meta property="og:type" content="website"><meta property="og:title" content="{title}"><meta property="og:url" content="{url}"><meta property="og:description" content="{desc}"><meta property="og:image" content="{base}media/cover-{lang}.png"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="{m}logo-32.png"><link rel="stylesheet" href="{p}echo.css?v=2">
-<script defer src="{p}echo.js?v=2"></script><script type="application/ld+json">{json.dumps(schema,ensure_ascii=False)}</script>
+<link rel="icon" href="{m}logo-32.png"><link rel="stylesheet" href="{p}echo.css?v=3">
+<script defer src="{p}echo.js?v=3"></script><script type="application/ld+json">{json.dumps(schema,ensure_ascii=False)}</script>
 </head><body id="top">
 <header><nav class="wrap"><a class="word" href="{root}">{logo}</a>
 <div class="links"><a href="#tour">{l('Interface','Интерфейс')}</a><a href="#start">{l('Quick start','Как начать')}</a><a href="#faq">FAQ</a><a href="{repo}">GitHub {arrow}</a></div>
@@ -99,7 +99,7 @@ for ru in range(2):
     </div>
     <small>{panel}</small>
    </div>
-   <canvas id="trail" aria-hidden="true"></canvas>
+   <canvas id="trail" hidden aria-hidden="true"></canvas>
   </div>
   <div class="wrap bottom">
     <button class="scroll"><span>{down}</span>{l('Scroll to try','Листайте вниз')}</button>
@@ -140,7 +140,7 @@ for ru in range(2):
 <section id="news" class="wrap splitrow"><div><span class="kicker"><em></em>{l('Release notes','Что нового')}</span><h2>ExitEcho 1.0.3</h2><a href="{repo}/releases">{l('All releases','Все версии')} {arrow}</a></div>
 <div><p>{l('The new installer shows live progress and installs in one click. The classic wizard is still available.','Новый установщик показывает ход распаковки и устанавливает ExitEcho в один клик. Пошаговый режим тоже доступен.')}</p><p>{l('1.0.2 fixed the version number in Windows and added automatic retries after update timeouts. 1.0.1 added a support button in the sidebar.','В 1.0.2 исправили номер версии в списке программ Windows и добавили повторные попытки при тайм-ауте обновления. В 1.0.1 в боковом меню появилась кнопка поддержки.')}</p></div></section>
 <section id="faq" class="wrap splitrow"><div><h2>{l('Questions','Вопросы')}</h2><a href="{repo}/issues">{l('Report an issue','Сообщить о проблеме')} {arrow}</a></div><div>{questions}</div></section>
-<section id="support"><div class="wrap"><h2>{l('Support Feelven','Поддержать Feelven')}</h2>
+<section id="support"><div class="wrap"><h2>{l('Support development','Поддержать разработку')}</h2>
 <p>{l('ExitEcho is free and open source. If you like it, you can help fund development.','ExitEcho бесплатна, исходный код открыт. Если программа пригодилась, можно поддержать разработку.')}</p>
 <a class="support" href="{root}support/">{heart} {money}</a><a href="{root}apps/">{l('All apps','Все программы')}{next_}</a></div></section>
 </main><footer class="wrap"><a href="{root}">{logo}</a><span>Small footprint. Big impact.</span><a href="{repo}/blob/main/LICENSE">MIT</a><a href="{repo}">GitHub {arrow}</a></footer>
