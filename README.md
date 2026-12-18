@@ -9,9 +9,9 @@ ExitEcho shows which processes keep running after you close a Windows app and ho
 [Website](https://feel11ng.github.io/ExitEcho/) · [Quick start](#get-started) · [New in 1.0.3](https://github.com/Feel11ng/ExitEcho/releases/tag/v1.0.3) · [Screenshots](#gallery) · [All downloads](https://github.com/Feel11ng/ExitEcho/releases/latest) · [Support Feelven](docs/feelven.md)
 
 <p align="center">
-  <a href="https://raw.githubusercontent.com/Feel11ng/ExitEcho/main/assets/v1/en.mp4"><img src="assets/v1/en.gif" width="640" alt="ExitEcho alert, process details, history and game mode"></a>
+  <a href="https://feel11ng.github.io/ExitEcho/media/en.mp4?v=2"><img src="assets/v1/en.gif" width="640" alt="ExitEcho alert, process details, history and game mode"></a>
   <br>
-  <a href="https://raw.githubusercontent.com/Feel11ng/ExitEcho/main/assets/v1/en.mp4">Watch with sound</a> · 18 s · 1080p60 · DemoApp sample data
+  <a href="https://feel11ng.github.io/ExitEcho/media/en.mp4?v=2">Watch with sound</a> · 24 s · 1080p60 · DemoApp sample data
 </p>
 
 <a name="get-started"></a>

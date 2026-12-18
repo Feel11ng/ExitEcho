@@ -9,9 +9,9 @@ ExitEcho показывает, какие процессы остались по
 [Сайт](https://feel11ng.github.io/ExitEcho/ru/) · [Как начать](#get-started) · [Что нового в 1.0.3](https://github.com/Feel11ng/ExitEcho/releases/tag/v1.0.3) · [Интерфейс](#gallery) · [Все сборки](https://github.com/Feel11ng/ExitEcho/releases/latest) · [Поддержать Feelven](feelven.md)
 
 <p align="center">
-  <a href="https://raw.githubusercontent.com/Feel11ng/ExitEcho/main/assets/v1/ru.mp4"><img src="../assets/v1/ru.gif" width="640" alt="Уведомление, сведения о процессах, история и игровой режим"></a>
+  <a href="https://feel11ng.github.io/ExitEcho/media/ru.mp4?v=2"><img src="../assets/v1/ru.gif" width="640" alt="Уведомление, сведения о процессах, история и игровой режим"></a>
   <br>
-  <a href="https://raw.githubusercontent.com/Feel11ng/ExitEcho/main/assets/v1/ru.mp4">Смотреть со звуком</a> · 18 с · 1080p60 · Тестовые данные DemoApp
+  <a href="https://feel11ng.github.io/ExitEcho/media/ru.mp4?v=2">Смотреть со звуком</a> · 24 с · 1080p60 · Тестовые данные DemoApp
 </p>
 
 <a name="get-started"></a>
