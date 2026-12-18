@@ -12,7 +12,7 @@
       ],
       [
         "Where is my data stored?",
-        "History and settings stay on your PC. No account or telemetry. A native C++ monitor runs in the tray and the interface loads separately."
+        "History and settings stay on your PC. No account or telemetry."
       ],
       [
         "How do updates work?",
@@ -37,7 +37,7 @@
       ],
       [
         "Где хранятся данные?",
-        "История и настройки остаются на вашем ПК. Телеметрии и регистрации нет. В трее работает модуль на C++, интерфейс запускается отдельно."
+        "История и настройки остаются на вашем ПК. Телеметрии и регистрации нет."
       ],
       [
         "Как получать обновления?",
