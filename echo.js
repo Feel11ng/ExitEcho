@@ -119,10 +119,19 @@ function dissolve(reverse){
  const card=object.getBoundingClientRect()
  const cx=card.x-box.x+card.width*.59,cy=card.y-box.y+card.height*.43
  const targets=all('.rows>div').map(node=>node.getBoundingClientRect())
- // Keep the particle surface across replays. Only the area near the panel is touched.
- const left=Math.floor(box.width*(innerWidth>840 ? .225 : 0))
- const top=Math.floor(box.height*(innerWidth<=840 ? .18 : 0))
- const width=Math.ceil((box.width-left)*d),height=Math.ceil((box.height-top)*d)
+ // Bound the surface using layout sizes, independent of the current
+ // scale/rotation. A close and its reverse reuse the same backing store.
+ const ox=card.x-box.x+card.width/2,oy=card.y-box.y+card.height/2
+ const w=object.offsetWidth,h=object.offsetHeight
+ const minX=Math.min(ox-w*.055, ...targets.map(t=>t.x-box.x))-w*.44
+ const maxX=Math.max(ox+w*.235, ...targets.map((t,i)=>t.x-box.x+t.width*(i ? .24 : .76)))+w*.44
+ // The cross starts at 43% height. Both row end positions stay inside
+ // the original stage. Keep the full vertical envelope while sliding.
+ const startY=oy-h*.52-w*.145
+ const left=Math.max(Math.floor(box.width*(innerWidth>840 ? .225 : 0)),Math.floor((minX-5)/64)*64)
+ const top=Math.max(Math.floor(box.height*(innerWidth<=840 ? .18 : 0)),Math.floor((startY-5)/64)*64)
+ const right=Math.min(box.width,Math.ceil((maxX+5)/64)*64)
+ const width=Math.ceil((right-left)*d),height=Math.ceil((box.height-top)*d)
  trail.style.left=left+'px';trail.style.top=top+'px'
  trail.style.width=width/d+'px';trail.style.height=height/d+'px'
  if(trail.width!==width)trail.width=width
@@ -136,17 +145,22 @@ function dissolve(reverse){
   return {x:cx+card.width*.29*k,y:cy+card.width*.29*k*(i%3?-1:1),u:t.x-box.x+t.width*(i%2?.24:.76)*Math.random(),v:t.bottom-box.y,
     r:Math.random()*1.7+.3,amp:amp*.88,bend:Math.sin(amp)*card.height*.34,lag:Math.random()*.32}
  })
+ // The additive blend is order independent. Group by colour to avoid
+ // hundreds of redundant CSS colour conversions within each frame.
+ points.sort((a,b)=>a.r-b.r)
  const t0=performance.now()
  function paint(now){
   const u=clamp((now-t0)/1020)
   ctx.clearRect(left,top,width/d,height/d)
   if(u===1||!moving||!live||modal.open){trail.hidden=true;return}
+  let bright=false
+  ctx.fillStyle='#528cff'
   for(const a of points){
    const f=clamp(((reverse?1-u:u)-a.lag)/.68)
    if(!f||f===1)continue
    const s=smooth(f), wave=Math.sin(f*Math.PI)
    ctx.globalAlpha=wave*.9
-   ctx.fillStyle=a.r>1.6?'#ebf6ff':'#528cff'
+   if(!bright&&a.r>1.6){bright=true;ctx.fillStyle='#ebf6ff'}
    const x=a.x+(a.u-a.x)*s+wave*a.amp
    const y=a.y+(a.v-a.y)*s+wave*a.bend
    ctx.fillRect(x,y,a.r,a.r)
@@ -184,6 +198,9 @@ function playDemo(next){
 for(const button of all('.closeApp,#hint,.scroll'))button.onclick=()=>playDemo(true)
 for(const button of all('.reset,#again'))button.onclick=()=>playDemo(false)
 function tick(now){
+ // Scroll and the light field share one frame. Read scroll geometry before
+ // changing the pane transforms so this frame never has to flush those writes.
+ if(pending)scrub()
  frame=0
  if(!live||!moving||document.hidden||modal.open)return
  if(dirtySize&&render){
@@ -247,6 +264,10 @@ stage.addEventListener('pointerleave',()=>aim.gain=0)
 stage.addEventListener('pointerdown',()=>pulse=performance.now())
 document.addEventListener('visibilitychange',run)
 let pending=false, manual=null
+// The CSS timelines run on the compositor. Older browsers use the
+// same progress curve and transforms in the scroll fallback below.
+const nativeTour=CSS.supports('animation-timeline: view()')&&CSS.supports('animation-range: cover 0% cover 100%')
+let lastRise, lastArc, lastSlide, travel=0
 function progress(el){
  const r=el.getBoundingClientRect()
  return clamp((innerHeight-r.top)/(innerHeight+r.height))
@@ -256,19 +277,27 @@ function scrub(){
  const section=location.hash&&document.getElementById(location.hash.slice(1))
  anchored=section&&Math.abs(section.getBoundingClientRect().top)<64?section:null
  // Read geometry together, before changing any transform.
- const rise=moving?1-smooth(progress(tour)/.44):0
- const arc=moving ? .5-progress(game):0
- const slide=moving?1-smooth(progress(install)/.46):0
- const travel=scene.offsetHeight-stage.offsetHeight
+ const rise=moving&&!nativeTour?1-smooth(progress(tour)/.44):0
+ const arc=moving&&!nativeTour ? .5-progress(game):0
+ const slide=moving&&!nativeTour?1-smooth(progress(install)/.46):0
  pos=scrollMode&&travel>0?clamp(scrollY/travel):0
  if(manual!==null&&(Math.abs(pos-manual)<.02||!scrollMode))manual=null
  if(scrollMode&&manual===null)phase(closed?pos>.35:pos>.435)
 
- if(!moving)return
- housing.style.transform='rotateX('+rise*32+'deg) scale('+(1-.16*rise)+')'
- planet.style.transform='translateY('+arc*72+'%)'
- ridge.style.transform='translateY('+arc*-7+'%)'
- setup.style.transform='translateY('+slide*22+'%) rotateY('+slide*-22+'deg)'
+ if(!moving||nativeTour)return
+ if(lastRise!==rise){
+  lastRise=rise
+  housing.style.transform='rotateX('+rise*32+'deg) scale('+(1-.16*rise)+')'
+ }
+ if(lastArc!==arc){
+  lastArc=arc
+  planet.style.transform='translateY('+arc*72+'%)'
+  ridge.style.transform='translateY('+arc*-7+'%)'
+ }
+ if(lastSlide!==slide){
+  lastSlide=slide
+  setup.style.transform='translateY('+slide*22+'%) rotateY('+slide*-22+'deg)'
+ }
 }
 let anchored=null
 function adjust(){
@@ -287,6 +316,7 @@ function adjust(){
   }
  }
 
+ travel=scene.offsetHeight-stage.offsetHeight
  dirtySize=true
  scrub()
 }
@@ -297,6 +327,7 @@ function setMotion(value){
  $('#motion').setAttribute('aria-pressed',value)
  if(!moving){
   for(const node of [housing,planet,ridge,setup,glass,shine])node.removeAttribute('style')
+  lastRise=lastArc=lastSlide=undefined
   previousSpread=-1
   for(const animation of document.getAnimations())if(!animation.animationName)animation.cancel()
   media.classList.remove('gpu')
@@ -304,7 +335,12 @@ function setMotion(value){
  adjust();init();run()
 }
 window.addEventListener('resize',adjust)
-window.addEventListener('scroll',()=>{if(!pending){pending=true;requestAnimationFrame(scrub)}},{passive:true})
+window.addEventListener('scroll',()=>{
+ // After the hero has left the viewport there is nothing to write on scroll.
+ if(nativeTour&&!location.hash&&manual===null&&!live&&(!scrollMode||pos===1)&&scrollY>travel)return
+ pending=true
+ if(!frame)frame=requestAnimationFrame(tick)
+},{passive:true})
 for(const event of ['wheel','touchmove'])window.addEventListener(event,()=>manual=null,{passive:true})
 window.addEventListener('keydown',e=>{
  if(['ArrowDown','ArrowUp','PageDown','PageUp','Home','End'].includes(e.key)||
@@ -352,8 +388,8 @@ function resolveDemo(ended){
  $('.inspector .choice').inert=true
  $('.outcome').hidden=false
  $('.outcome p').textContent=ended?
-  (ru?'РћР±Р° РїСЂРѕС†РµСЃСЃР° РІ РїСЂРёРјРµСЂРµ Р·Р°РІРµСЂС€РµРЅС‹.':'Both demo processes have ended.'):
-  (ru?'DemoApp РїСЂРѕРґРѕР»Р¶Р°РµС‚ СЂР°Р±РѕС‚Р°С‚СЊ. ExitEcho Р±РѕР»СЊС€Рµ РЅРµ Р±СѓРґРµС‚ РЅР°РїРѕРјРёРЅР°С‚СЊ РѕР± СЌС‚РѕРј РїСЂРёР»РѕР¶РµРЅРёРё.':'DemoApp keeps running. ExitEcho will skip future alerts for this app.')
+  (ru?'Оба процесса в примере завершены.':'Both demo processes have ended.'):
+  (ru?'DemoApp продолжает работать. ExitEcho больше не будет напоминать об этом приложении.':'DemoApp keeps running. ExitEcho will skip future alerts for this app.')
  $('#again').focus({preventScroll:true})
 }
 $('#ignore').onclick=()=>resolveDemo(false)
@@ -375,7 +411,7 @@ function change(index){
  next.src=shot.src.replace(/[^/]+\.png$/,tab.dataset.img+'.png')
  next.decode().then(()=>{
   if(tab!==tabs[current])return
-  shot.src=next.src; shot.alt='ExitEcho В· '+tab.textContent
+  shot.src=next.src; shot.alt='ExitEcho · '+tab.textContent
   if(moving)shot.animate([{opacity:.55,transform:'scale(1.025)'},{opacity:1,transform:'none'}],{duration:420,easing:'ease-out'})
  }).catch(()=>{if(tab===tabs[current])shot.src=next.src})
 }
@@ -401,7 +437,7 @@ $('#gaming').onclick=()=>{
  $('#gaming').setAttribute('aria-checked',on)
  $('.alert').setAttribute('aria-hidden',on)
  $('.quiet').setAttribute('aria-hidden',!on)
- $('.gamestatus [role]').textContent=on?(ru?'РЈРІРµРґРѕРјР»РµРЅРёСЏ РЅР° РїР°СѓР·Рµ':'Alerts paused'):(ru?'РЈРІРµРґРѕРјР»РµРЅРёСЏ РІРєР»СЋС‡РµРЅС‹':'Alerts on')
+ $('.gamestatus [role]').textContent=on?(ru?'Уведомления на паузе':'Alerts paused'):(ru?'Уведомления включены':'Alerts on')
 }
 // The app links work independently of GitHub statistics.
 async function stats(){
@@ -412,7 +448,7 @@ async function stats(){
   const total=list.flatMap(r=>r.assets).reduce((n,a)=>n+(/\.(exe|zip)$/i.test(a.name)?a.download_count:0),0)
   if(total){
    const plural=new Intl.PluralRules('ru').select(total)
-   const suffix=ru?({one:'СЃРєР°С‡РёРІР°РЅРёРµ',few:'СЃРєР°С‡РёРІР°РЅРёСЏ',many:'СЃРєР°С‡РёРІР°РЅРёР№'}[plural]):(total===1?'download':'downloads')
+   const suffix=ru?({one:'скачивание',few:'скачивания',many:'скачиваний'}[plural]):(total===1?'download':'downloads')
    $('#downloads').textContent=total.toLocaleString(ru?'ru':'en')+' '+suffix
   }
   const tag=list[0]?.tag_name

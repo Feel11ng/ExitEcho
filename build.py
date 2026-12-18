@@ -53,8 +53,8 @@ for ru in range(2):
 <title>{title}</title><meta name="description" content="{desc}"><meta name="theme-color" content="#030405">
 <link rel="canonical" href="{url}"><link rel="alternate" hreflang="en" href="{base}"><link rel="alternate" hreflang="ru" href="{base}ru/"><link rel="alternate" hreflang="x-default" href="{base}">
 <meta property="og:type" content="website"><meta property="og:title" content="{title}"><meta property="og:url" content="{url}"><meta property="og:description" content="{desc}"><meta property="og:image" content="{base}media/cover-{lang}.png"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="{m}logo-32.png"><link rel="stylesheet" href="{p}echo.css?v=3">
-<script defer src="{p}echo.js?v=3"></script><script type="application/ld+json">{json.dumps(schema,ensure_ascii=False)}</script>
+<link rel="icon" href="{m}logo-32.png"><link rel="stylesheet" href="{p}echo.css?v=4">
+<script defer src="{p}echo.js?v=4"></script><script type="application/ld+json">{json.dumps(schema,ensure_ascii=False)}</script>
 </head><body id="top">
 <header><nav class="wrap"><a class="word" href="{root}">{logo}</a>
 <div class="links"><a href="#tour">{l('Interface','Интерфейс')}</a><a href="#start">{l('Quick start','Как начать')}</a><a href="#faq">FAQ</a><a href="{repo}">GitHub {arrow}</a></div>
@@ -73,7 +73,7 @@ for ru in range(2):
      <div class="split"><a href="{setup}">{win}{l('Download for Windows','Скачать для Windows')}</a><button aria-expanded="false" aria-controls="menu" aria-label="{l('Other downloads','Другие версии')}">{down}</button>
       <div id="menu" hidden><a href="{portable}">{l('Portable','Без установки')} · ZIP x64 {save}</a><a href="{latest}">{l('Experimental','Экспериментальная')} · x86 {arrow}</a><a href="{latest}">SHA-256 · GitHub {arrow}</a></div>
      </div>
-     <a id="watch" href="{m}{lang}.mp4">{play}{l('Watch demo','Демо')} <small>0:18</small></a>
+     <a id="watch" href="{m}{lang}.mp4?v=2">{play}{l('Watch demo','Демо')} <small>0:24</small></a>
     </div>
     <div class="facts">{l('Free','Бесплатно')}<i></i> Windows x64 <i></i><a id="downloads" href="{repo}/releases">MIT</a></div>
    </div>
@@ -116,7 +116,7 @@ for ru in range(2):
   <div class="housing"><button class="screen" aria-label="{l('Enlarge screenshot','Увеличить снимок')}"><img id="shot" width="2120" height="1440" loading="lazy" src="{m}{lang}/home.png" alt="ExitEcho · {labels[0]}"><span>{zoom}</span></button></div>
   <button class="prev" aria-label="{l('Previous','Назад')}">{next_}</button><button class="next" aria-label="{l('Next','Вперёд')}">{next_}</button>
  </div>
- <div class="footnote"><span id="position">01 / 05</span><a class="movie" href="{m}{lang}.mp4">{play} {l('See ExitEcho in motion','Посмотреть в действии')} · 0:18</a></div>
+ <div class="footnote"><span id="position">01 / 05</span><a class="movie" href="{m}{lang}.mp4?v=2">{play} {l('See ExitEcho in motion','Посмотреть в действии')} · 0:24</a></div>
 </section>
 <section id="game">
  <div class="sky" aria-hidden="true"><div class="planet"></div><img class="ridge" src="{m}mountain.webp" loading="lazy" alt=""><div class="sweep"></div></div>
@@ -144,7 +144,7 @@ for ru in range(2):
 <p>{l('ExitEcho is free and open source. If you like it, you can help fund development.','ExitEcho бесплатна, исходный код открыт. Если программа пригодилась, можно поддержать разработку.')}</p>
 <a class="support" href="{root}support/">{heart} {money}</a><a href="{root}apps/">{l('All apps','Все программы')}{next_}</a></div></section>
 </main><footer class="wrap"><a href="{root}">{logo}</a><span>Small footprint. Big impact.</span><a href="{repo}/blob/main/LICENSE">MIT</a><a href="{repo}">GitHub {arrow}</a></footer>
-<dialog aria-label="ExitEcho"><button class="dismiss" aria-label="{l('Close','Закрыть')}">{cross}</button><video controls playsinline hidden preload="none"></video><img id="large" loading="lazy" src="{m}{lang}/home.png" hidden alt="ExitEcho">
+<dialog aria-label="ExitEcho"><button class="dismiss" aria-label="{l('Close','Закрыть')}">{cross}</button><video width="1920" height="1080" controls playsinline hidden preload="none"></video><img id="large" loading="lazy" src="{m}{lang}/home.png" hidden alt="ExitEcho">
 <div id="confirm" hidden><h3>{l('End both processes?','Завершить оба процесса?')}</h3><p>{l('This example only affects the demo. In the app, save your work before ending a process.','Это действие затронет только пример. В самой программе перед завершением процесса сохраните работу.')}</p><div class="choice"><button id="cancel">{l('Cancel','Отмена')}</button><button id="end">{l('End both','Завершить')}</button></div></div>
 </dialog></body></html>"""
  Path(path+'index.html').write_text(html,encoding='utf8')

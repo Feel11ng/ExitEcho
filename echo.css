@@ -130,6 +130,9 @@ h1{font-size:min(10.3vw,17.1svh,178px);line-height:1.11;letter-spacing:-.085em;f
 .skip{position:absolute;left:0}
 .journey:not(.live) :is(.field img,.scroll svg,#motion i){animation-play-state:paused!important}
 .live .specular{will-change:transform}
+/* Keep the composited backdrop and its moving layers separate during parallax. */
+.opt-in :is(.planet,.ridge){will-change:transform}
+.opt-in .live :is(.intro,.object,.explain,.result){will-change:opacity,transform}
 
 
 /* Actual UI, in its original aspect ratio. */
@@ -418,3 +421,25 @@ html{overflow-anchor:none}
  .intro>p,.explain>p{font-size:15px}
  .choice{margin-top:13px}
 }
+
+/* The curves match smoothstep in scrub(). No timer, frame loop or easing tail. */
+@keyframes gallery-in{from{transform:rotateX(32deg) scale(.84)}to{transform:rotateX(0) scale(1)}}
+@keyframes horizon{from{transform:translateY(36%)}to{transform:translateY(-36%)}}
+@keyframes landscape{from{transform:translateY(-3.5%)}to{transform:translateY(3.5%)}}
+@keyframes setup-in{from{transform:translateY(22%) rotateY(-22deg)}to{transform:translateY(0) rotateY(0)}}
+@supports (animation-timeline:view()) and (animation-range:cover 0% cover 100%){
+ .opt-in .gallery{view-timeline:--gallery;view-timeline-inset:0}
+ .opt-in #game{view-timeline:--game;view-timeline-inset:0}
+ .opt-in .start-grid{view-timeline:--setup;view-timeline-inset:0}
+ .opt-in .housing{animation:gallery-in cubic-bezier(.333333,0,.666667,1) both;animation-timeline:--gallery;animation-range:cover 0% cover 44%}
+ .opt-in .planet{animation:horizon linear both;animation-timeline:--game}
+ .opt-in .ridge{animation:landscape linear both;animation-timeline:--game}
+ .opt-in .setup{animation:setup-in cubic-bezier(.333333,0,.666667,1) both;animation-timeline:--setup;animation-range:cover 0% cover 46%}
+}
+dialog video{width:min(94vw,145.78dvh,1920px);height:auto;aspect-ratio:16/9;background:#050609}
+html:has(dialog[open]) main *{animation-play-state:paused!important}
+
+/* Blur remains on static dialogs. An opaque cinema surround does not sample
+   the whole viewport on every 60 Hz video frame. */
+dialog:has(video:not([hidden]))::backdrop{backdrop-filter:none;background:radial-gradient(ellipse at 50% 65%,#0d1d46 0%,#070d1d 56%,#020308 88%)}
+dialog:has(video:not([hidden])) video{outline:1px solid #cadbff26;outline-offset:-1px}
