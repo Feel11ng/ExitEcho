@@ -118,3 +118,38 @@ summary{font-size:16px}
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}.sky i{animation:none}*{transition:none!important}}
 [hidden]{display:none!important}
 h1{letter-spacing:-.043em;word-spacing:.05em}
+
+.studio{padding-right:17px;border-right:1px solid var(--line)}
+.studio img{width:93px}
+footer .return{margin-right:auto;color:var(--blue)}
+footer img{display:none}
+@media(max-width:1100px){nav{gap:15px}.links{gap:16px}}
+@media(max-width:680px){nav{gap:10px;padding:0 12px}.studio{padding-right:9px}.studio img{width:72px}nav>a[href^="https"]{display:none}footer{gap:10px}}
+@media(max-width:360px){.studio img{width:60px}.brand{font-size:16px}nav{gap:7px}.brand img{width:20px}}
+body,header{background:#030405}
+header{border-bottom-color:#ffffff14}
+nav{height:88px}
+.studio img{width:103px}
+.sky{background:radial-gradient(ellipse at 50% 63%,#1642a45c,transparent 58%),radial-gradient(ellipse at 52% 12%,#1123514d,transparent 58%)}
+.badge{background:#10141c;border-color:#ffffff35}
+em{background:#84b5ff;box-shadow:0 0 11px #4785ff9c}
+#watch,.split,.try,#support a{border-radius:34px}
+.split{background:#fafbff;color:#090c12;box-shadow:0 6px 26px #1c37823d;border-color:white}
+.split button{border-left-color:#121f3340}
+.split>a:hover,.split button:hover{color:#224cbc;background:none}
+#watch,.try,#support a,#menu{background:#101319}
+#menu{color:#eef2fa}
+#support{background:radial-gradient(ellipse at bottom,#112140,transparent 70%)}
+#support>svg{color:#94bbff}
+#menu a:hover{color:white;background:#202632;border-radius:8px}
+@keyframes lift{from{opacity:0;transform:translateY(17px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){
+ .hero>*{animation:lift .7s both}
+ .hero p{animation-delay:.11s}
+ .hero .actions,.hero .info{animation-delay:.2s}
+ .screen{animation:lift .9s .29s backwards}
+ #shot{transition:opacity .2s}
+}
+@media(max-width:680px){nav{height:65px}.studio img{width:72px}}
+@media(max-width:360px){.studio img{width:60px}}
+.hero .actions{position:relative;z-index:5}.hero>*{animation-fill-mode:backwards}
