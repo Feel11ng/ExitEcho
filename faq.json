@@ -1,0 +1,52 @@
+{
+  "en": {
+    "verification": "<meta name=\"google-site-verification\" content=\"9SL-gMPiESFPFKe8bsJ38tfBBQdpNjD-kuvklPh8fA0\" />",
+    "faq": [
+      [
+        "Does ExitEcho close apps automatically?",
+        "Only if you create a rule. By default it just alerts you. A rule gives you 10 seconds to cancel. Background processes can handle sync or downloads, so check before closing them."
+      ],
+      [
+        "What happens while I play?",
+        "Game mode pauses alerts and automatic closing while a game is visible. You can review events later in History."
+      ],
+      [
+        "Where is my data stored?",
+        "History and settings stay on your PC. No account or telemetry. A native C++ monitor runs in the tray and the interface loads separately."
+      ],
+      [
+        "How do updates work?",
+        "Enable checks in Settings → About. Installed copies can apply updates when you exit from the tray. Portable copies only notify you."
+      ],
+      [
+        "Which Windows build should I use?",
+        "Choose x64 for most PCs. Windows 11 has been tested. Testing on Windows 10 and low-end hardware is still pending. The 32-bit build is experimental. The installer is unsigned and SmartScreen may show a warning. Check the release and its SHA-256 hashes before running."
+      ]
+    ]
+  },
+  "ru": {
+    "verification": "<meta name=\"google-site-verification\" content=\"9SL-gMPiESFPFKe8bsJ38tfBBQdpNjD-kuvklPh8fA0\" />",
+    "faq": [
+      [
+        "ExitEcho сам закрывает программы?",
+        "Только если вы зададите правило. По умолчанию он просто уведомляет. На отмену автоматического закрытия есть 10 секунд. Проверьте, не идёт ли синхронизация или загрузка файлов."
+      ],
+      [
+        "Что происходит во время игры?",
+        "Пока игра видна на экране, игровой режим приостанавливает уведомления и автоматическое закрытие. События остаются в истории."
+      ],
+      [
+        "Где хранятся данные?",
+        "История и настройки остаются на вашем ПК. Телеметрии и регистрации нет. В трее работает модуль на C++, интерфейс запускается отдельно."
+      ],
+      [
+        "Как получать обновления?",
+        "Включите проверку в разделе «Настройки → О программе». Установленная версия может обновиться при выходе через трей. Портативная только сообщит о новой версии."
+      ],
+      [
+        "Какую версию скачать?",
+        "Для большинства ПК подойдёт x64. Проверяли на Windows 11. Тесты на Windows 10 и реальных слабых ПК ещё впереди. Версия x86 экспериментальная. Установщик без цифровой подписи, поэтому SmartScreen может показать предупреждение. Перед запуском сверьте SHA-256 на странице релиза."
+      ]
+    ]
+  }
+}
